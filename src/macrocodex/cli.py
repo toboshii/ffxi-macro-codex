@@ -5,7 +5,7 @@ import json
 import os
 import sys
 
-from . import gamesync
+from . import atnames, gamedata, gamesync
 from .load import LoadError, load
 from .transform import apply_plan, migrate_waits_in, resolved_shared
 from .validate import validate
@@ -201,6 +201,45 @@ def cmd_pull(args):
     return 1 if errors else 0
 
 
+def _hint_names(texts):
+    """One line when AT codes were handled but there is no names file to show them by name."""
+    if not atnames.available() and any("<at:" in t for t in texts):
+        print("note    auto-translate codes are shown as hex; run `macros.py gamedata` to show them by name")
+
+
+def cmd_gamedata(args):
+    """Build (or check) the names file from the game install."""
+    try:
+        root = gamedata.find_install(args.user_dir, args.game_dir)
+    except gamedata.GameDataError as e:
+        print(f"error   {e}")
+        return 2
+    path = os.environ.get("MACROCODEX_NAMES", atnames.CACHE_PATH)
+    if args.check:
+        if not os.path.isfile(path):
+            print(f"no names file at {_rel(path)}; run `macros.py gamedata`")
+            return 1
+        cache = atnames.read_cache(path)
+        changed = gamedata.stale(cache, root)
+        if changed:
+            print(f"names file is out of date: {len(changed)} game file(s) changed ({', '.join(changed[:4])}...)")
+            print("run `macros.py gamedata` to rebuild it")
+            return 1
+        print(f"names file is up to date ({_rel(path)})")
+        return 0
+    try:
+        cache = gamedata.build(root, progress=lambda m: print(f"  {m}"))
+    except gamedata.GameDataError as e:
+        print(f"error   {e}")
+        return 2
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(cache, f, ensure_ascii=False, separators=(",", ":"))
+        f.write("\n")
+    print(f"wrote {_rel(path)} from {root}\nnot committed (git-ignored): it holds game text")
+    return 0
+
+
 def cmd_restore(args):
     user_dir = _user_dir(args, force=True)
     if args.list or not args.name and not args.latest:
@@ -304,6 +343,10 @@ def main(argv=None):
     r.add_argument("--latest", action="store_true", help="restore the newest backup")
     r.add_argument("--force", action="store_true")
     sub.add_parser("where", help="list FFXI character folders found on this machine")
+    gd = sub.add_parser("gamedata", help="build the auto-translate / item names file from the game install")
+    gd.add_argument("--game-dir", help="the FINAL FANTASY XI folder (default: $FFXI_GAME_DIR, or around --user-dir)")
+    gd.add_argument("--user-dir", help="a character folder, USER/<id>, to find the install from")
+    gd.add_argument("--check", action="store_true", help="only say whether the names file is up to date")
     v = sub.add_parser("validate", help="run V1-V13 on the data as it would be placed")
     _plan_args(v)
     m = sub.add_parser("migrate-waits", help="fold legacy /wait lines into inline <wait n>")
@@ -317,7 +360,7 @@ def main(argv=None):
     e.add_argument("--browser", help="browser command to run with the URL, e.g. 'firefox --kiosk'")
     args = p.parse_args(argv)
     _layout_plan(args)
-    return {"push": cmd_push, "pull": cmd_pull, "restore": cmd_restore, "where": cmd_where,
+    return {"push": cmd_push, "pull": cmd_pull, "restore": cmd_restore, "where": cmd_where, "gamedata": cmd_gamedata,
             "validate": cmd_validate, "migrate-waits": cmd_migrate_waits,
             "emulate": cmd_emulate}[args.cmd](args)
 

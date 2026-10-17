@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 # personal Macro Editor exports (character data); no longer used
 in/
+data/gamedata/
