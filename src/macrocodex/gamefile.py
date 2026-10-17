@@ -76,6 +76,28 @@ def macro_from_record(rec):
     return {"title": title, "lines": lines}
 
 
+def macro_bytes(macro):
+    """A macro as the bytes it would be stored as, or None for an empty slot.
+
+    Two macros are the same macro when these match, however their text is spelled
+    (`<at:02020101>` and `<at:Nice to meet you.>` are the same bytes). Raises
+    GameFileError when the text can't be stored.
+    """
+    if macro is None:
+        return None
+    try:
+        return (gametext.encode(macro["title"]), tuple(gametext.encode(l) for l in macro["lines"]))
+    except gametext.TextError as e:
+        raise GameFileError(f"{macro['title']!r}: {e}")
+
+
+def same_macro(a, b):
+    try:
+        return macro_bytes(a) == macro_bytes(b)
+    except GameFileError:
+        return a == b
+
+
 def record_from_macro(macro):
     """{"title", "lines"} or None -> 380 bytes with a zero prefix and trailer."""
     if macro is None:
@@ -84,12 +106,15 @@ def record_from_macro(macro):
     lines = macro["lines"]
     if len(lines) > LINES:
         raise GameFileError(f"{macro['title']!r}: {len(lines)} lines (max {LINES})")
-    for i, line in enumerate(lines):
-        raw = gametext.encode(line)
+    try:
+        encoded = [gametext.encode(l) for l in lines]
+        title = gametext.encode(macro["title"])
+    except gametext.TextError as e:
+        raise GameFileError(f"{macro['title']!r}: {e}")
+    for i, raw in enumerate(encoded):
         if len(raw) > LINE_MAX:
             raise GameFileError(f"{macro['title']!r} line {i + 1}: {len(raw)} bytes (max {LINE_MAX})")
         rec[4 + LINE_FIELD * i:4 + LINE_FIELD * i + len(raw)] = raw
-    title = gametext.encode(macro["title"])
     if len(title) > TITLE_MAX:
         raise GameFileError(f"title {macro['title']!r}: {len(title)} bytes (max {TITLE_MAX})")
     rec[TITLE_OFFSET:TITLE_OFFSET + len(title)] = title
@@ -123,7 +148,7 @@ class GameSet:
         """
         if len(slots) != SLOTS:
             raise GameFileError(f"need {SLOTS} slots, got {len(slots)}")
-        records = [old if macro_from_record(old) == new else record_from_macro(new)
+        records = [old if same_macro(macro_from_record(old), new) else record_from_macro(new)
                    for old, new in zip(self.records, slots)]
         return GameSet(self.header, records, self.exists, True)
 
@@ -202,7 +227,10 @@ def build_titles(user_dir, book, name_by_book):
     for b, name in name_by_book.items():
         if not first <= b < first + NAMES_PER_FILE:
             continue
-        raw = gametext.encode(name)
+        try:
+            raw = gametext.encode(name)
+        except gametext.TextError as e:
+            raise GameFileError(f"book name {name!r}: {e}")
         if len(raw) > NAME_MAX:
             raise GameFileError(f"book name {name!r}: {len(raw)} bytes (max {NAME_MAX})")
         i = (b - first) * NAME_FIELD

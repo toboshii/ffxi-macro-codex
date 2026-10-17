@@ -1,21 +1,31 @@
 """Game macro text <-> JSON text, losslessly.
 
-The game stores macro text as raw bytes. Printable ASCII is shown as is,
-including the game's own `<t>`, `<wait 1>` and `<call14>`. Everything else
-becomes a token whose name contains a colon, so it can't collide with those:
+Macro text is bytes in FFXI's Shift-JIS variant (ffxichars). In JSON it is Unicode:
+printable ASCII (including the game's own `<t>`, `<wait 1>`, `<call14>`), Japanese
+and accented letters as real characters, and tokens for everything else. Token names
+contain a colon, so they can't collide with the game's own `<name>` placeholders:
 
-    FD SS LL GG MM FD   <at:SSLLGGMM>   auto-translate phrase
-    EF NN               <ico:NN>        element / arrow icon
-    any other byte >=0x80  <b:HH>       (a double-byte character is two tokens)
+    FD SS LL GG MM FD   <at:SSLLGGMM|Name>   auto-translate code; the hex is what counts,
+                                              the name is shown when the names file knows it
+    EF NN               <ico:fire> ...        element / arrow icons (EF 1F-28), else <ico:NN>
+    any other byte      <b:HH>                no character in the game's set
 
-Phrase names are not decoded (the dictionary lives in the game's DAT files).
-decode() then encode() returns the original bytes up to the first NUL.
+Written by hand or AI, these are also accepted: `<at:Phrase text>` (exact phrase in any
+language), `<item:Name>` and `<ki:Name>` (names must be unique), `<ico:1F>`.
+
+decode() then encode() gives the same bytes up to the first NUL, except that a character
+with two game codes comes back as its preferred code. normalize() shows that form.
 """
 import re
 
-_AT = b"\xfd"
-_TOKEN = re.compile(r"<(?:at:([0-9A-Fa-f]{8})|ico:([0-9A-Fa-f]{2})|b:([0-9A-Fa-f]{2}))>")
-_PARTIAL = re.compile(r"<(?:at|ico|b):")
+from . import atnames, ffxichars
+
+ICONS = ("fire", "ice", "wind", "earth", "lightning", "water", "light", "dark", "atopen", "atclose")
+_ICON_BY_NAME = {n: 0x1F + i for i, n in enumerate(ICONS)}
+
+_AT_HEX = re.compile(r"([0-9A-Fa-f]{8})(?:\|[^<>]*)?")
+_TOKEN = re.compile(r"<(at|item|ki|ico|b):([^<>]*)>")
+_PARTIAL = re.compile(r"<(?:at|item|ki|ico|b):")
 
 
 class TextError(ValueError):
@@ -24,37 +34,37 @@ class TextError(ValueError):
 
 def decode(raw):
     """Bytes -> JSON text. Stops at the first NUL (the game leaves stale bytes after it)."""
-    raw = raw.split(b"\0", 1)[0]
+    raw = bytes(raw).split(b"\0", 1)[0]
     out, i = [], 0
     while i < len(raw):
         c = raw[i]
         if c == 0xFD and i + 5 < len(raw) and raw[i + 5] == 0xFD:
-            out.append(f"<at:{raw[i + 1:i + 5].hex().upper()}>")
+            ss, ident = raw[i + 1], (raw[i + 3] << 8) | raw[i + 4]
+            label = atnames.name(ss, ident)
+            out.append(f"<at:{raw[i + 1:i + 5].hex().upper()}{'|' + label if label else ''}>")
             i += 6
         elif c == 0xEF and i + 1 < len(raw):
-            out.append(f"<ico:{raw[i + 1]:02X}>")
+            n = raw[i + 1]
+            out.append(f"<ico:{ICONS[n - 0x1F] if 0x1F <= n < 0x1F + len(ICONS) else format(n, '02X')}>")
             i += 2
-        elif 0x20 <= c <= 0x7E:
-            out.append(chr(c))
-            i += 1
         else:
-            out.append(f"<b:{c:02X}>")
-            i += 1
+            ch = ffxichars.decode_at(raw, i)
+            if ch:
+                out.append(ch[0])
+                i += ch[1]
+            else:
+                out.append(f"<b:{c:02X}>")
+                i += 1
     return "".join(out)
 
 
 def encode(text):
-    """JSON text -> bytes. Raises TextError for a malformed token or a non-ASCII character."""
+    """JSON text -> bytes. Raises TextError for a malformed token, an unknown name, or a character
+    the game has no code for."""
     out, pos = bytearray(), 0
     for m in _TOKEN.finditer(text):
         out += _plain(text[pos:m.start()])
-        at, ico, b = m.groups()
-        if at is not None:
-            out += _AT + bytes.fromhex(at) + _AT
-        elif ico is not None:
-            out += b"\xef" + bytes.fromhex(ico)
-        else:
-            out += bytes.fromhex(b)
+        out += _token(m.group(1), m.group(2))
         pos = m.end()
     out += _plain(text[pos:])
     return bytes(out)
@@ -62,11 +72,64 @@ def encode(text):
 
 def _plain(s):
     if _PARTIAL.search(s):
-        raise TextError(f"malformed token near {s[_PARTIAL.search(s).start():][:12]!r}")
+        raise TextError(f"malformed token near {s[_PARTIAL.search(s).start():][:14]!r}")
+    out = bytearray()
     for ch in s:
-        if not 0x20 <= ord(ch) <= 0x7E:
-            raise TextError(f"character {ch!r} is not printable ASCII or a token")
-    return s.encode("ascii")
+        code = ffxichars.encode_char(ch)
+        if code is None:
+            raise TextError(f"{ch!r} has no code in the game's character set")
+        out += code
+    return bytes(out)
+
+
+def _token(kind, body):
+    if kind == "b":
+        if not re.fullmatch(r"[0-9A-Fa-f]{2}", body):
+            raise TextError(f"<b:{body}> needs two hex digits")
+        if int(body, 16) == 0:
+            raise TextError("<b:00> would end the macro text")
+        return bytes.fromhex(body)
+    if kind == "ico":
+        if re.fullmatch(r"[0-9A-Fa-f]{2}", body):
+            return b"\xef" + bytes.fromhex(body)
+        if body.lower() in _ICON_BY_NAME:
+            return bytes([0xEF, _ICON_BY_NAME[body.lower()]])
+        raise TextError(f"unknown icon <ico:{body}> (names: {', '.join(ICONS)}; or two hex digits)")
+    if kind == "at":
+        m = _AT_HEX.fullmatch(body)
+        if m:
+            raw = bytes.fromhex(m.group(1))
+            if 0 in raw:
+                raise TextError(f"<at:{m.group(1)}> contains a 00 byte, which would end the macro text")
+            return b"\xfd" + raw + b"\xfd"
+        ids = atnames.find("phrases", body)
+        if not ids:
+            raise TextError(_unknown("auto-translate phrase", body))
+        return _code(atnames.PHRASE, ids[0])
+    kinds = {"item": ("items", atnames.ITEM, "item"), "ki": ("keyitems", atnames.KEY_ITEM, "key item")}
+    plural, code_type, label = kinds[kind]
+    ids = atnames.find(plural, body)
+    if not ids:
+        raise TextError(_unknown(label, body))
+    if len(ids) > 1:
+        raise TextError(f"{label} name {body!r} is ambiguous (ids {', '.join(f'{i:#06x}' for i in ids[:6])}); "
+                        f"use <at:{code_type:02X}02{ids[0]:04X}> with the id you mean")
+    return _code(code_type, ids[0])
+
+
+def _code(code_type, ident):
+    hi, lo = ident >> 8, ident & 0xFF
+    if hi == 0 or lo == 0:
+        raise TextError(f"id {ident:#06x} contains a zero byte; how the game writes that is not verified, "
+                        f"so write the hex token <at:{code_type:02X}02{ident:04X}> yourself")
+    return bytes([0xFD, code_type, 0x02, hi, lo, 0xFD])
+
+
+def _unknown(label, body):
+    if not atnames.available():
+        return (f"unknown {label} {body!r}: no names file, run `macros.py gamedata` to build one "
+                f"(or write the hex token)")
+    return f"unknown {label} {body!r}"
 
 
 def encoded_len(text):
@@ -80,3 +143,8 @@ def is_valid(text):
         return True
     except TextError:
         return False
+
+
+def normalize(text):
+    """The text as it comes back after one trip through the game bytes."""
+    return decode(encode(text))

@@ -243,7 +243,7 @@ def cmd_migrate_waits(args):
     changed, stuck = migrate_waits_in(doc)
     if changed:
         with open(args.file, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(doc, f, indent=2, ensure_ascii=True)
+            json.dump(doc, f, indent=2, ensure_ascii=False)
             f.write("\n")
     print(f"{args.file}: {changed} macros rewritten")
     if stuck:

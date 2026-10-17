@@ -163,6 +163,15 @@ def restore(user_dir, name=None):
 
 # --- slots -------------------------------------------------------------------
 
+def _same_slots(a, b):
+    """Two lists of slots hold the same macros (compared as stored bytes)."""
+    return len(a) == len(b) and all(gamefile.same_macro(x, y) for x, y in zip(a, b))
+
+
+def _same_lines(a, b):
+    return gamefile.same_macro({"title": "x", "lines": a}, {"title": "x", "lines": b})
+
+
 def _plain(macro):
     """A canonical or game macro as {"title","lines"} (placeholders and extras dropped)."""
     if macro is None:
@@ -264,7 +273,7 @@ def apply_push(result, user_dir, force=False, procs=None):
 # --- pull --------------------------------------------------------------------
 
 def _dump(obj):
-    return json.dumps(obj, indent=2, ensure_ascii=True) + "\n"
+    return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
 
 
 def _read(path):
@@ -282,12 +291,12 @@ def _canonical_row(game_macros, expected, existing, context, plan, sizes):
     would have produced; otherwise take the game's macro back into canonical numbering."""
     out, changed = [], 0
     for g, e, old in zip(game_macros, expected, existing):
-        if g == e:
+        if gamefile.same_macro(g, e):
             out.append(old)
             continue
         changed += 1
         new = unremap_macro(g, context, plan, sizes)
-        if new is not None and old and new["lines"] == old["lines"] and "placeholder" in old:
+        if new is not None and old and "placeholder" in old and _same_lines(new["lines"], old["lines"]):
             new = dict(new, placeholder=old["placeholder"])
         out.append(new)
     return out, changed
@@ -426,7 +435,7 @@ def _finish_shared(result, codex, plan, seen, shared, update_common, sizes):
         # a shared file is plan-remapped before it goes into a book, so compare that form
         resolved = _map_set(shared[n], None, plan)
         want = [_plain(m) for m in resolved["ctrl"]] + [_plain(m) for m in resolved["alt"]]
-        drifted = sorted(b for b, slots in per_book.items() if slots != want)
+        drifted = sorted(b for b, slots in per_book.items() if not _same_slots(slots, want))
         if not drifted:
             continue
         variants = {json.dumps(per_book[b], sort_keys=True) for b in drifted}

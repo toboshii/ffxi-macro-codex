@@ -180,7 +180,7 @@ class Merge(PullBase):
         self.assertEqual(self.pull()[1].count("would"), 0)
 
     def test_special_text_survives_a_round_trip(self):
-        raw = b"/p \xfd\x02\x02\x0a\x13\xfd \xef\x1f \x83\xb1"
+        raw = b"/p \xfd\x02\x02\x0a\x13\xfd \xef\x1f \x82\xa0 \x85\xc8 \xf0@"
         s = gf.read_set(self.ws.user, 6, 7)
         rec = bytearray(380)
         rec[4:4 + len(raw)] = raw
@@ -191,7 +191,8 @@ class Merge(PullBase):
         code, text = self.pull()
         self.assertEqual(code, 0, text)
         line = next(s for s in jload(self.thf)["sets"] if s["set"] == 7)["ctrl"][4]["lines"][0]
-        self.assertEqual(line, "/p <at:02020A13> <ico:1F> <b:83><b:B1>")
+        self.assertEqual(line, "/p <at:02020A13> <ico:fire> \u3042 \u00e9 <b:F0>@")
+        self.assertIn("\u3042".encode("utf-8"), read_bytes(self.thf))     # real characters on disk, not \\u escapes
         code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
         self.assertEqual(code, 0, text)
         self.assertEqual(read_bytes(gf.set_path(self.ws.user, 6, 7)), original)

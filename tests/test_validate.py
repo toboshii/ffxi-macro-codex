@@ -65,7 +65,11 @@ class Rules(unittest.TestCase):
         self.assertRule("V2")
 
     def test_v2_title_unicode(self):
-        self.put("/wave", title="→Set 2")
+        self.put("/wave", title="\u2603Set 2")          # no game code for a snowman
+        self.assertRule("V2")
+        self.put("/wave", title="\u2192Set 2")         # an arrow the game has: 2 + 5 bytes
+        self.assertEqual(self.errors(), [])
+        self.put("/wave", title="\u30a2\u30a4\u30b5\u30c4\u30a2")  # five katakana = 10 bytes
         self.assertRule("V2")
 
     # V3
@@ -87,8 +91,10 @@ class Rules(unittest.TestCase):
         self.assertRule("V4")
 
     def test_v4_non_ascii(self):
-        self.put("/p café")
-        self.assertRule("V4")
+        self.put("/p caf\u00e9")                         # the game has e-acute (row 0x85)
+        self.assertEqual(self.errors(), [])
+        self.put("/p \u2603")
+        self.assertRule("V4", "no code in the game")
 
     # V5
     def test_v5_bare_wait(self):
@@ -212,9 +218,11 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.errors(), [])
         self.put("/p " + "<at:02020A13>" * 10)          # 63 bytes
         self.assertRule("V4")
-        self.put("/p caf\u00e9")
+        self.put("/p <at:12>")                         # not hex and not a known phrase
         self.assertRule("V4")
-        self.put("/p <at:12>")
+        self.put("/p " + "\u30a2" * 28)                 # 56 bytes: Japanese costs 2 each
+        self.assertEqual(self.errors(), [])
+        self.put("/p " + "\u30a2" * 29)                 # 61
         self.assertRule("V4")
 
 
