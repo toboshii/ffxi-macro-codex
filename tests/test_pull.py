@@ -1,10 +1,13 @@
 """pull: the game folder -> data/. Round trips must be lossless."""
 import copy
+import io
 import json
 import os
 import shutil
+import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from helpers import DATA, Workspace, m, read_bytes, run, write_bytes
 from macrocodex import atnames
@@ -325,6 +328,107 @@ class Text(PullBase):
         code, text = self.pull()
         self.assertEqual(code, 0, text)
         self.assertIn("run `macros.py gamedata`", text)
+
+
+class LayoutGuard(PullBase):
+    """Pulling with a plan the game doesn't hold asks first (it never fails outright)."""
+
+    def setUp(self):
+        super().setUp()
+        for name in ("plan.json", "center/plan.json"):
+            self.ws.edit_plan(name, emitSkeletons=False)
+        self.push("center/plan.json")                     # the game now holds the center layout
+        self.classic = self.ws.plan_path("plan.json")
+
+    def pull_classic(self, *extra):
+        return run("pull", "--plan", self.classic, "--user-dir", self.ws.user, *extra)
+
+    def test_declined_changes_nothing(self):
+        before = self.snapshot_data()
+        with mock.patch("macrocodex.cli._confirm", return_value=False) as ask:
+            code, text = self.pull_classic()
+        self.assertEqual(code, 2, text)
+        ask.assert_called_once()
+        self.assertIn("matches", text)
+        self.assertIn("center", text)
+        self.assertIn("cancelled", text)
+        self.assertEqual(self.snapshot_data(), before)
+
+    def test_accepted_goes_ahead(self):
+        before = self.snapshot_data()
+        with mock.patch("macrocodex.cli._confirm", return_value=True):
+            code, text = self.pull_classic()
+        self.assertIn(code, (0, 1), text)
+        self.assertNotEqual(self.snapshot_data(), before)         # the classic book now holds center macros
+
+    def test_no_terminal_means_no_without_yes(self):
+        before = self.snapshot_data()
+        with mock.patch.object(sys, "stdin", io.StringIO("")):
+            code, text = self.pull_classic()
+        self.assertEqual(code, 2, text)
+        self.assertIn("--yes", text)
+        self.assertEqual(self.snapshot_data(), before)
+        with mock.patch.object(sys, "stdin", io.StringIO("")):
+            code, text = self.pull_classic("--yes")
+        self.assertIn(code, (0, 1), text)
+        self.assertNotEqual(self.snapshot_data(), before)
+
+    def test_yes_skips_the_question(self):
+        with mock.patch("macrocodex.cli._confirm", side_effect=AssertionError("asked")):
+            code, text = self.pull_classic("-y")
+        self.assertIn(code, (0, 1), text)
+        self.assertIn("Did you mean: pull --plan", text)           # still says so
+
+    def test_dry_run_warns_without_asking(self):
+        before = self.snapshot_data()
+        with mock.patch("macrocodex.cli._confirm", side_effect=AssertionError("asked")):
+            code, text = self.pull_classic("--dry-run")
+        self.assertEqual(code, 0, text)
+        self.assertIn("matches", text)
+        self.assertEqual(self.snapshot_data(), before)
+
+    def test_right_plan_is_not_questioned(self):
+        with mock.patch("macrocodex.cli._confirm", side_effect=AssertionError("asked")):
+            code, text = run("pull", "--plan", self.ws.plan_path("center/plan.json"), "--user-dir", self.ws.user)
+        self.assertEqual(code, 0, text)
+        self.assertNotIn("much better", text)
+
+    def test_scores(self):
+        center = self.ws.plan_path("center/plan.json")
+        self.assertGreater(gamesync.plan_match(center, self.ws.user), 0.95)
+        self.assertLess(gamesync.plan_match(self.classic, self.ws.user), 0.3)
+        self.assertIsNone(gamesync.layout_check(center, self.ws.user))
+        verdict = gamesync.layout_check(self.classic, self.ws.user)
+        self.assertTrue(verdict["best_path"].endswith(os.path.join("center", "plan.json")))
+        others = [os.path.relpath(p, self.ws.data) for p in gamesync.other_plans(center)]
+        self.assertIn("plan.json", others)
+        self.assertIn(os.path.join("center", "plan-20book.json"), others)
+
+    def test_an_empty_game_folder_asks_nothing(self):
+        for f in self.ws.dat_files():
+            os.remove(os.path.join(self.ws.user, f))
+        self.assertIsNone(gamesync.layout_check(self.classic, self.ws.user))
+
+    def test_the_gap_decides_not_a_fixed_cutoff(self):
+        """The real game scored 47% against the wrong plan and 99% against the right one."""
+        def verdict(current, other):
+            scores = {self.classic: (current, 40), "other.json": (other, 40)}
+            with mock.patch.object(gamesync, "_score", side_effect=lambda path, _u: scores[path]), \
+                    mock.patch.object(gamesync, "other_plans", return_value=["other.json"]):
+                return gamesync.layout_check(self.classic, self.ws.user)
+        self.assertIsNotNone(verdict(0.47, 0.99))
+        self.assertIsNotNone(verdict(0.55, 0.99))        # above 50%, still clearly the wrong plan
+        self.assertIsNone(verdict(0.55, 0.75))           # better, but not by 25 points
+        self.assertIsNone(verdict(0.10, 0.55))           # the other plan doesn't really match either
+        self.assertIsNone(verdict(0.99, 0.99))
+        self.assertIsNone(verdict(None, 0.99))           # nothing to compare
+
+    def test_a_small_drift_is_not_a_different_layout(self):
+        self.push("plan.json")                            # the game holds classic ...
+        self.edit_game(6, 2, {0: m("X", "/p x")})         # ... with one macro changed
+        with mock.patch("macrocodex.cli._confirm", side_effect=AssertionError("asked")):
+            code, text = self.pull_classic()
+        self.assertEqual(code, 0, text)
 
 
 class Shared(PullBase):

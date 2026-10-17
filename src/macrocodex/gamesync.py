@@ -13,10 +13,10 @@ import os
 import shutil
 import time
 
-from . import gamefile
+from . import atnames, gamefile
 from .layouts import get as get_layout
-from .load import CANONICAL_JOBS, CANONICAL_SECTIONS
-from .transform import _map_set, unremap_macro
+from .load import CANONICAL_JOBS, CANONICAL_SECTIONS, LoadError, load
+from .transform import _map_set, apply_plan, unremap_macro
 
 BACKUP_DIR = "macrocodex-backups"
 GAME_PROCESSES = ("pol.exe", "ffxiboot.exe", "ffxi.exe", "xiloader.exe")
@@ -268,6 +268,80 @@ def apply_push(result, user_dir, force=False, procs=None):
     for t in result["titles"]:
         atomic_write(t["path"], t["data"])
     return dest
+
+
+# --- which plan does the game hold? -----------------------------------------------
+
+# A pull with the wrong plan (say the default one while the game holds the center layout) rewrites that
+# plan's data with another layout's macros. This notices it: how much of each plan's managed macros does
+# the game hold? Ask when another plan matches well and beats this one by a clear margin.
+MATCH_HIGH, MATCH_GAP = 0.6, 0.25
+
+
+def plan_match(plan_path, user_dir):
+    """Fraction (0-1) of a plan's macros that the game holds, over the sets that have data (books with
+    a data file, plus the shared sets) and the slots where either side has something. None if there
+    is nothing to compare."""
+    return _score(plan_path, user_dir)[0]
+
+
+def _score(plan_path, user_dir):
+    """(match fraction or None, the plan's book count)."""
+    keep = atnames.language
+    try:
+        codex = load(plan_path)
+    finally:
+        atnames.language = keep
+    out_books, _common, _errors = apply_plan(codex)
+    total = same = 0
+    for b in sorted(out_books):
+        ob = out_books[b]
+        if ob["kinds"] == {"skeleton"}:
+            continue
+        for n, placed in ob["sets"].items():
+            try:
+                game = gamefile.read_set(user_dir, b, n).slots
+            except gamefile.GameFileError:
+                continue
+            for want, have in zip(_slots_of(placed), game):
+                if want is None and have is None:
+                    continue
+                total += 1
+                same += gamefile.same_macro(want, have)
+    return (same / total if total else None), codex["plan"]["bookCount"]
+
+
+def other_plans(plan_path):
+    """The other plan files in the same data tree: data/plan*.json and data/*/plan*.json, where data/
+    is this plan's folder, or its parent when this plan sits in a layout folder such as data/center/."""
+    here = os.path.abspath(plan_path)
+    base = os.path.dirname(here)
+    if os.path.isfile(os.path.join(os.path.dirname(base), "plan.json")):
+        base = os.path.dirname(base)
+    found = set(glob.glob(os.path.join(base, "plan*.json"))) | set(glob.glob(os.path.join(base, "*", "plan*.json")))
+    return sorted(p for p in found if os.path.abspath(p) != here)
+
+
+def layout_check(plan_path, user_dir):
+    """None when the plan looks right; otherwise {"current", "best_path", "best"}: another plan matches
+    the game much better than this one."""
+    current, book_count = _score(plan_path, user_dir)
+    if current is None:
+        return None
+    best_path, best, best_key = None, 0.0, None
+    for other in other_plans(plan_path):
+        try:
+            score, count = _score(other, user_dir)
+        except (LoadError, SyncError):
+            continue
+        if score is None:
+            continue
+        key = (round(score, 3), count == book_count, -len(other))      # ties: same book count, then shorter name
+        if best_key is None or key > best_key:
+            best_path, best, best_key = other, score, key
+    if best_path and best >= MATCH_HIGH and best - current >= MATCH_GAP:
+        return {"current": current, "best_path": best_path, "best": best}
+    return None
 
 
 # --- pull --------------------------------------------------------------------

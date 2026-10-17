@@ -35,6 +35,11 @@ python3 -m unittest discover -s tests
    `USER/<id>/macrocodex-backups/`. It refuses while the game is running, and on damaged
    files. `restore` puts a backup back. `--set-book-names` also writes book names.
 
+**Pulling with the wrong plan.** `pull` writes into the plan it is given, and the default is the classic one. If the
+game clearly holds a different plan (another plan matches it at 60%+ and beats this one by 25 points), `pull` says so
+and asks `Pull into data/plan.json anyway? [y/N]` before writing anything. It names the better plan
+(`pull --layout center`). `--yes` answers for you, `--dry-run` just warns, and without a terminal the answer is no.
+
 Common (and Social in the center layout) are shared definitions. If you edit one in
 game, `pull` reports it, and `--update-common` takes it when every book got the same
 edit. See `GAMEFILES.md` for the file format and the text tokens.

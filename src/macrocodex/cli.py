@@ -151,6 +151,40 @@ def cmd_push(args):
     return 0
 
 
+def _confirm(prompt):
+    """Ask yes/no on the terminal. Without a terminal there is nobody to ask: the answer is no."""
+    if not sys.stdin.isatty():
+        print(f"{prompt}(not an interactive terminal: use --yes to go ahead)")
+        return False
+    try:
+        return input(prompt).strip().lower() in ("y", "yes")
+    except EOFError:
+        return False
+
+
+def _confirm_layout(args, user_dir):
+    """Pulling with a plan the game doesn't hold rewrites that plan's data with another layout's
+    macros. When another plan clearly matches the game better, ask first."""
+    try:
+        verdict = gamesync.layout_check(args.plan, user_dir)
+    except (LoadError, gamesync.SyncError):
+        return True                      # can't tell; the pull itself will report real problems
+    if not verdict:
+        return True
+    this = _rel(args.plan)
+    better = _rel(verdict["best_path"])
+    print(f"warning the game matches {better} ({verdict['best']:.0%}) much better than {this} "
+          f"({verdict['current']:.0%}).\n"
+          f"        Pulling into {this} would store macros from a different layout in it.\n"
+          f"        Did you mean: pull --plan {better}")
+    if args.dry_run or args.yes:
+        return True                      # nothing is written, or the answer was given up front
+    if _confirm(f"Pull into {this} anyway? [y/N] "):
+        return True
+    print("cancelled; nothing written.")
+    return False
+
+
 def cmd_pull(args):
     """The game's mcr*.dat files -> data/."""
     try:
@@ -161,6 +195,8 @@ def cmd_pull(args):
     plan = codex["plan"]
     out_books, common, place_errors = apply_plan(codex)
     user_dir = _user_dir(args)
+    if not _confirm_layout(args, user_dir):
+        return 2
     try:
         result = gamesync.plan_pull(codex, out_books, plan, user_dir, _parse_books(args.books),
                                     _parse_books(args.add_books), args.update_common)
@@ -337,6 +373,8 @@ def main(argv=None):
             g.add_argument("--set-book-names", action="store_true", help="also write each pushed book's name to mcr.ttl")
         else:
             g.add_argument("--add-books", help="game book numbers that have no data file yet, to add as new job books")
+            g.add_argument("-y", "--yes", action="store_true",
+                           help="don't ask when the game looks like a different plan than the one being pulled into")
             g.add_argument("--update-common", action="store_true",
                            help="take Common/Social from the game when every book has the same edit")
     r = sub.add_parser("restore", help="put a backup made by push back (lists backups when no name is given)")
