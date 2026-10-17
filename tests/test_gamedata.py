@@ -308,9 +308,9 @@ class Cache(unittest.TestCase):
 
     def test_lookup_helpers(self):
         atnames.use({"phrases": {"en": {"257": "Hi <there>|you", "300": "Hi"}, "ja": {"257": "やあ"}}})
-        self.assertEqual(atnames.name(2, 257), "Hi thereyou")
-        self.assertEqual(atnames.name(2, 999), None)
-        self.assertEqual(atnames.name(9, 257), None)
+        self.assertEqual(atnames.name("phrases", 257), "Hi thereyou")
+        self.assertEqual(atnames.name("phrases", 999), None)
+        self.assertIsNone(atnames.resolve(0x55, 1, 1))
         self.assertEqual(atnames.find("phrases", "やあ"), [257])
         self.assertEqual(atnames.find("phrases", "Hi"), [300])
 

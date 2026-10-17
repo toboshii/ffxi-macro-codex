@@ -116,7 +116,8 @@ class Titles(unittest.TestCase):
     def test_read_and_update_keeps_the_rest(self):
         with tempfile.TemporaryDirectory() as d:
             raw = self.ttl(["Book%02d" % i for i in range(1, 21)])
-            open(os.path.join(d, "mcr.ttl"), "wb").write(raw)
+            with open(os.path.join(d, "mcr.ttl"), "wb") as f:
+                f.write(raw)
             self.assertEqual(gf.read_titles(d, 20)[6], "Book06")
             path, data = gf.build_titles(d, 6, {6: "THF"})
             self.assertEqual(data[:8], raw[:8])

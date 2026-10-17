@@ -39,8 +39,8 @@ def decode(raw):
     while i < len(raw):
         c = raw[i]
         if c == 0xFD and i + 5 < len(raw) and raw[i + 5] == 0xFD:
-            ss, ident = raw[i + 1], (raw[i + 3] << 8) | raw[i + 4]
-            label = atnames.name(ss, ident)
+            target = atnames.resolve(raw[i + 1], raw[i + 3], raw[i + 4])
+            label = atnames.name(*target) if target else None
             out.append(f"<at:{raw[i + 1:i + 5].hex().upper()}{'|' + label if label else ''}>")
             i += 6
         elif c == 0xEF and i + 1 < len(raw):
@@ -105,24 +105,27 @@ def _token(kind, body):
         ids = atnames.find("phrases", body)
         if not ids:
             raise TextError(_unknown("auto-translate phrase", body))
-        return _code(atnames.PHRASE, ids[0])
-    kinds = {"item": ("items", atnames.ITEM, "item"), "ki": ("keyitems", atnames.KEY_ITEM, "key item")}
-    plural, code_type, label = kinds[kind]
+        return _code("phrases", ids[0])
+    kinds = {"item": ("items", "item"), "ki": ("keyitems", "key item")}
+    plural, label = kinds[kind]
     ids = atnames.find(plural, body)
     if not ids:
         raise TextError(_unknown(label, body))
     if len(ids) > 1:
         raise TextError(f"{label} name {body!r} is ambiguous (ids {', '.join(f'{i:#06x}' for i in ids[:6])}); "
-                        f"use <at:{code_type:02X}02{ids[0]:04X}> with the id you mean")
-    return _code(code_type, ids[0])
+                        f"write the hex token for the id you mean")
+    return _code(plural, ids[0])
 
 
-def _code(code_type, ident):
-    hi, lo = ident >> 8, ident & 0xFF
-    if hi == 0 or lo == 0:
-        raise TextError(f"id {ident:#06x} contains a zero byte; how the game writes that is not verified, "
-                        f"so write the hex token <at:{code_type:02X}02{ident:04X}> yourself")
-    return bytes([0xFD, code_type, 0x02, hi, lo, 0xFD])
+def _code(kind, ident):
+    code = atnames.code_for(kind, ident)
+    if code is None:
+        raise TextError(f"id {ident:#06x} can't be written as an auto-translate code")
+    code_type, b3, b4 = code
+    if code_type in atnames.UNVERIFIED_TYPES:
+        raise TextError(f"id {ident:#06x} needs type {code_type:02X}, which hasn't been seen in a game file yet "
+                        f"(see GAMEFILES.md); write the hex token <at:{code_type:02X}02{b3:02X}{b4:02X}> yourself")
+    return bytes([0xFD, code_type, 0x02, b3, b4, 0xFD])
 
 
 def _unknown(label, body):

@@ -104,7 +104,18 @@ written with the code Macro Editor used.
 ### Auto-translate names (`macros.py gamedata`)
 
 An AT code is `FD <type> <lang> <hi> <lo> FD`. Phrases are type `02` with `id = group<<8 | message`; items `07`
-and key items `13` with `id = hi<<8 | lo`. The names are in the game's own files, so
+and key items `13` with `id = hi<<8 | lo`. A zero byte would end the macro text, so an item or key item id that
+contains one uses another type with `FF` where the zero byte was:
+
+| Id | Type | Bytes | Status |
+|---|---|---|---|
+| item, zero low byte (Fire Crystal 0x1000) | `0A` | `FD 0A 02 10 FF FD` | seen in a real macro file |
+| key item, zero high byte (stamp sheet 0x0066) | `15` | `FD 15 02 FF 66 FD` | seen in a real macro file |
+| item below 0x100 (all Mog House furniture) | `09` | `FD 09 02 FF lo FD` | Windower's scheme, **not seen yet** |
+| key item, zero low byte (e.g. 0x0200) | `16` | `FD 16 02 hi FF FD` | Windower's scheme, **not seen yet** |
+
+The two unseen types are read and named, and a hex token for them is kept as is, but `<item:Name>` / `<ki:Name>`
+refuses to *write* them until someone saves such a macro in game and pulls it. The names are in the game's own files, so
 `./macros.py gamedata` reads your install (found from `--game-dir`, `FFXI_GAME_DIR` or `--user-dir`) and writes
 `data/gamedata/names.json` (about 1.7 MB, git-ignored: it holds game text). Without it every code stays hex and
 still round-trips. `gamedata --check` says whether a game update made it stale. Names are shown in the plan's
@@ -122,10 +133,9 @@ Item and key item names exist in English and Japanese only; phrases in all four 
 
 - The meaning of the 4-byte prefix, the trailer byte, header bytes 4-7 and `mcr.sys`.
   They are preserved, never interpreted.
-- What the game writes for an item or key item whose id has a zero byte (0x1000 Fire Crystal, anything below 0x100):
-  a zero byte would end the text. Windower uses types `09`/`0A`/`15`/`16` with `FF` as a placeholder, but nothing here
-  confirms it, so such codes are never *written by name*; a pulled hex token is kept as is. To settle it, save an
-  in-game macro with such an item and `pull`.
+- What the game writes for an item below 0x100 (types `09`) and a key item with a zero low byte (type `16`); see the
+  table above. To settle it, save an in-game macro with a piece of furniture (e.g. Oak Bed, Desk) and a key item such
+  as "Moghancement: Fire" (0x200) or "treasure map" (0x100), then `pull`.
 - Whether a Japanese client writes `FD 04 01 ...` for phrases. Such codes are kept as hex with no name.
 - Whether the game accepts a macro with lines but no title. It is valid in the files, but the
   codex's rules (V2) require a title, so `pull` reports such slots instead of dropping them.

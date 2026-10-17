@@ -85,7 +85,7 @@ class WithNames(unittest.TestCase):
         "phrases": {"en": {"257": "Nice to meet you.", "258": "Good-bye.", "4353": "Jan.", "4354": "Jan."},
                     "ja": {"257": "初めまして。"}},
         "items": {"en": {"4112": "Potion", "4113": "Twin", "4114": "Twin", "4096": "Fire Crystal", "16": "Low Item"}},
-        "keyitems": {"en": {"1281": "Some Key"}},
+        "keyitems": {"en": {"1281": "Some Key", "102": "stamp sheet", "512": "Low Key"}},
     }
 
     def setUp(self):
@@ -104,7 +104,8 @@ class WithNames(unittest.TestCase):
     def test_names_for_items_and_key_items(self):
         self.assertEqual(gt.decode(b"\xfd\x07\x02\x10\x10\xfd"), "<at:07021010|Potion>")
         self.assertEqual(gt.decode(b"\xfd\x13\x02\x05\x01\xfd"), "<at:13020501|Some Key>")
-        self.assertEqual(gt.decode(b"\xfd\x09\x02\x10\x11\xfd"), "<at:09021011>")        # other types: hex only
+        self.assertEqual(gt.decode(b"\xfd\x55\x02\x10\x11\xfd"), "<at:55021011>")        # unknown type: hex only
+        self.assertEqual(gt.decode(b"\xfd\x0a\x02\x10\x11\xfd"), "<at:0A021011>")        # 0A needs FF in the low slot
 
     def test_name_only_forms(self):
         self.assertEqual(gt.encode("<at:Nice to meet you.>"), b"\xfd\x02\x02\x01\x01\xfd")
@@ -119,11 +120,26 @@ class WithNames(unittest.TestCase):
         with self.assertRaisesRegex(gt.TextError, "ambiguous"):
             gt.encode("<item:Twin>")
 
-    def test_zero_byte_ids_are_refused_by_name(self):
-        with self.assertRaisesRegex(gt.TextError, "zero byte"):
-            gt.encode("<item:Fire Crystal>")        # 0x1000 has a zero low byte
-        with self.assertRaisesRegex(gt.TextError, "zero byte"):
-            gt.encode("<item:Low Item>")            # 0x0010 has a zero high byte
+    def test_zero_byte_ids_as_the_game_writes_them(self):
+        """Seen in a real macro file: Fire Crystal (0x1000) is FD 0A 02 10 FF FD and key item 0x0066 is
+        FD 15 02 FF 66 FD, because a zero byte would end the text."""
+        fire = b"\xfd\x0a\x02\x10\xff\xfd"
+        stamp = b"\xfd\x15\x02\xff\x66\xfd"
+        self.assertEqual(gt.decode(fire), "<at:0A0210FF|Fire Crystal>")
+        self.assertEqual(gt.decode(stamp), "<at:1502FF66|stamp sheet>")
+        self.assertEqual(gt.encode("<item:Fire Crystal>"), fire)
+        self.assertEqual(gt.encode("<ki:stamp sheet>"), stamp)
+        self.assertEqual(gt.encode("<at:0A0210FF>"), fire)
+        self.assertEqual(gt.normalize("<at:0A0210FF>"), "<at:0A0210FF|Fire Crystal>")
+
+    def test_unseen_zero_byte_types_are_refused_by_name_but_read(self):
+        with self.assertRaisesRegex(gt.TextError, "hasn't been seen"):
+            gt.encode("<item:Low Item>")            # 0x0010: type 09 (Windower's scheme, not seen in a file yet)
+        with self.assertRaisesRegex(gt.TextError, "hasn't been seen"):
+            gt.encode("<ki:Low Key>")               # 0x0200: type 16
+        self.assertEqual(gt.decode(b"\xfd\x09\x02\xff\x10\xfd"), "<at:0902FF10|Low Item>")
+        self.assertEqual(gt.decode(b"\xfd\x16\x02\x02\xff\xfd"), "<at:160202FF|Low Key>")
+        self.assertEqual(gt.encode("<at:0902FF10>"), b"\xfd\x09\x02\xff\x10\xfd")   # by hand is fine
 
     def test_normalize_makes_spellings_equal(self):
         a = gt.normalize("/p <at:Nice to meet you.>")

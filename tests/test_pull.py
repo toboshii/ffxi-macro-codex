@@ -209,7 +209,7 @@ class Merge(PullBase):
 class Text(PullBase):
     """Japanese text and auto-translate codes through pull and push."""
     DATA = {"phrases": {"en": {"257": "Nice to meet you.", "258": "Good-bye."}},
-            "items": {"en": {"4112": "Potion", "4096": "Fire Crystal"}}}
+            "items": {"en": {"4112": "Potion", "4096": "Fire Crystal", "16": "Low Item"}}}
 
     def setUp(self):
         super().setUp()
@@ -289,10 +289,15 @@ class Text(PullBase):
         self.assertEqual(code, 0, text)
         self.assertIn(b"\xfd\x07\x02\x10\x10\xfd", read_bytes(gf.set_path(self.ws.user, 6, 2)))
         before = self.ws.snapshot()
-        self.put_macro(2, 0, "Crys", "/p <item:Fire Crystal>")            # 0x1000 has a zero byte
+        self.put_macro(2, 0, "Crys", "/p <item:Fire Crystal>")            # 0x1000: type 0A, seen in a real file
+        code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
+        self.assertEqual(code, 0, text)
+        self.assertIn(b"\xfd\x0a\x02\x10\xff\xfd", read_bytes(gf.set_path(self.ws.user, 6, 2)))
+        before = self.ws.snapshot()
+        self.put_macro(2, 0, "Low", "/p <item:Low Item>")                 # 0x0010: type 09, not seen yet
         code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
         self.assertEqual(code, 1, text)
-        self.assertIn("zero byte", text)
+        self.assertIn("hasn't been seen", text)
         self.assertEqual(self.ws.snapshot(), before)
         self.put_macro(2, 0, "X", "/p <at:No such phrase>")
         code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
