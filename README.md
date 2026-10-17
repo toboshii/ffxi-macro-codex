@@ -6,6 +6,7 @@ Python 3 standard library only.
 
 ```
 ./macros.py where                                   # find your character folder (USER/<id>)
+./macros.py gamedata --user-dir USER/<id>           # optional: names for auto-translate codes and items
 ./macros.py pull     --user-dir USER/<id>           # game files -> data/*.json
 ./macros.py validate                                # check data/ against the rules
 ./macros.py push     --user-dir USER/<id>           # data/*.json -> game files (backs up first)
@@ -36,8 +37,14 @@ python3 -m unittest discover -s tests
 
 Common (and Social in the center layout) are shared definitions. If you edit one in
 game, `pull` reports it, and `--update-common` takes it when every book got the same
-edit. See `GAMEFILES.md` for the file format and the text tokens (`<at:...>`, `<b:..>`)
-used for auto-translate and non-ASCII text.
+edit. See `GAMEFILES.md` for the file format and the text tokens.
+
+**Japanese and auto-translate.** Japanese and accented text appear as real characters in the JSON.
+Auto-translate phrases appear as `<at:02020101|Nice to meet you.>` once you have built the names file
+(`./macros.py gamedata`, from your game install; it is not committed). You can write
+`<at:Nice to meet you.>`, `<item:Potion>` or `<ki:Name>` yourself, and icons as `<ico:fire>`.
+Without the names file everything still round-trips; codes just stay hex. Titles and lines are limited in
+bytes (a Japanese character costs 2, an auto-translate code 6).
 
 ## Layout
 

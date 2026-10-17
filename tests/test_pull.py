@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 from helpers import DATA, Workspace, m, read_bytes, run, write_bytes
+from macrocodex import atnames
 from macrocodex import gamefile as gf
 from macrocodex import gamesync
 from macrocodex.load import load
@@ -203,6 +204,122 @@ class Merge(PullBase):
         self.assertEqual(code, 1, text)
         self.assertIn("1 errors", text)
         self.assertEqual(jload(self.thf)["sets"][1]["ctrl"][1], {"title": "", "lines": ["/p untitled"]})
+
+
+class Text(PullBase):
+    """Japanese text and auto-translate codes through pull and push."""
+    DATA = {"phrases": {"en": {"257": "Nice to meet you.", "258": "Good-bye."}},
+            "items": {"en": {"4112": "Potion", "4096": "Fire Crystal"}}}
+
+    def setUp(self):
+        super().setUp()
+        atnames.use(self.DATA)
+        self.ws.edit_plan(emitSkeletons=False)
+        self.push()
+        self.thf = os.path.join(self.ws.data, "books", "06-thf.json")
+
+    def tearDown(self):
+        atnames.reset()
+        super().tearDown()
+
+    def put_macro(self, set_no, idx, title, *lines):
+        book = jload(self.thf)
+        s = next(x for x in book["sets"] if x["set"] == set_no)
+        s["ctrl"][idx] = m(title, *lines)
+        with open(self.thf, "w", encoding="utf-8") as f:
+            json.dump(book, f, indent=2, ensure_ascii=False)
+
+    def game_line(self, set_no=2, slot=0):
+        return self.ws.read_slots(6, set_no)[slot]["lines"][0]
+
+    def test_japanese_pulled_as_characters_and_pushed_back_exactly(self):
+        s = gf.read_set(self.ws.user, 6, 2)
+        rec = bytearray(380)
+        body = b"/p \x82\xb1\x82\xf1\x82\xc9\x82\xbf\x82\xcd \x85\xc8"       # /p こんにちは é
+        rec[4:4 + len(body)] = body
+        rec[370:373] = b"Hi\0"
+        s.records = [bytes(rec)] + s.records[1:]
+        write_bytes(gf.set_path(self.ws.user, 6, 2), s.to_bytes())
+        before = read_bytes(gf.set_path(self.ws.user, 6, 2))
+        code, text = self.pull()
+        self.assertEqual(code, 0, text)
+        line = jload(self.thf)["sets"][1]["ctrl"][0]["lines"][0]
+        self.assertEqual(line, "/p \u3053\u3093\u306b\u3061\u306f \u00e9")
+        self.assertIn("\u3053\u3093".encode("utf-8"), read_bytes(self.thf))
+        code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
+        self.assertEqual(code, 0, text)
+        self.assertEqual(read_bytes(gf.set_path(self.ws.user, 6, 2)), before)
+
+    def test_named_phrase_written_by_hand(self):
+        self.put_macro(2, 0, "Hi", "/p <at:Nice to meet you.>")
+        code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
+        self.assertEqual(code, 0, text)
+        raw = read_bytes(gf.set_path(self.ws.user, 6, 2))
+        self.assertIn(b"/p \xfd\x02\x02\x01\x01\xfd", raw)
+        self.assertEqual(self.game_line(), "/p <at:02020101|Nice to meet you.>")
+
+    def test_no_churn_whichever_way_the_code_is_spelled(self):
+        for spelling in ("/p <at:Nice to meet you.>", "/p <at:02020101>", "/p <at:02020101|an old name>",
+                         "/p <at:02020101|Nice to meet you.>"):
+            with self.subTest(spelling=spelling):
+                self.put_macro(2, 0, "Hi", spelling)
+                code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
+                self.assertEqual(code, 0, text)
+                snap = self.ws.snapshot()
+                before = self.snapshot_data()
+                code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
+                self.assertIn("already matches", text)
+                self.assertEqual(self.ws.snapshot(), snap)
+                code, text = self.pull()
+                self.assertEqual(code, 0, text)
+                self.assertIn("already matches", text)
+                self.assertEqual(self.snapshot_data(), before)         # data/ keeps the author's spelling
+
+    def test_pull_shows_names_when_the_data_had_hex(self):
+        self.put_macro(2, 0, "Hi", "/p <at:02020101>")
+        self.push()
+        self.put_macro(2, 0, "Hi", "/p <at:02020101>")
+        self.edit_game(6, 2, {0: m("Hi", "/p <at:02020102>")})        # game now holds Good-bye.
+        self.assertEqual(self.pull()[0], 0)
+        self.assertEqual(jload(self.thf)["sets"][1]["ctrl"][0]["lines"], ["/p <at:02020102|Good-bye.>"])
+
+    def test_item_by_name_and_refusals(self):
+        self.put_macro(2, 0, "Pot", "/p <item:Potion>")
+        code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
+        self.assertEqual(code, 0, text)
+        self.assertIn(b"\xfd\x07\x02\x10\x10\xfd", read_bytes(gf.set_path(self.ws.user, 6, 2)))
+        before = self.ws.snapshot()
+        self.put_macro(2, 0, "Crys", "/p <item:Fire Crystal>")            # 0x1000 has a zero byte
+        code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
+        self.assertEqual(code, 1, text)
+        self.assertIn("zero byte", text)
+        self.assertEqual(self.ws.snapshot(), before)
+        self.put_macro(2, 0, "X", "/p <at:No such phrase>")
+        code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
+        self.assertEqual(code, 1)
+        self.assertIn("unknown auto-translate phrase", text)
+        self.put_macro(2, 0, "X", "/p \u2603")
+        code, text = run("push", "--plan", self.ws.plan_path(), "--user-dir", self.ws.user)
+        self.assertEqual(code, 1)
+        self.assertIn("no code in the game", text)
+
+    def test_plan_language_picks_the_names(self):
+        atnames.use({"phrases": {"en": {"257": "Nice to meet you."}, "ja": {"257": "\u521d\u3081\u307e\u3057\u3066\u3002"}}})
+        self.ws.edit_plan(atLanguage="ja", emitSkeletons=False)
+        self.edit_game(6, 2, {0: m("Hi", "/p <at:02020101>")})
+        self.assertEqual(self.pull()[0], 0)
+        self.assertEqual(jload(self.thf)["sets"][1]["ctrl"][0]["lines"], ["/p <at:02020101|\u521d\u3081\u307e\u3057\u3066\u3002>"])
+        self.ws.edit_plan(atLanguage="klingon")
+        code, text = run("validate", "--plan", self.ws.plan_path())
+        self.assertEqual(code, 2)
+        self.assertIn("atLanguage", text)
+
+    def test_hint_when_codes_have_no_names(self):
+        atnames.use({})
+        self.edit_game(6, 2, {0: m("Hi", "/p <at:02020101>")})
+        code, text = self.pull()
+        self.assertEqual(code, 0, text)
+        self.assertIn("run `macros.py gamedata`", text)
 
 
 class Shared(PullBase):

@@ -125,6 +125,8 @@ def cmd_push(args):
     for t in result["titles"]:
         print(f"\nBook names in {os.path.basename(t['path'])}: books {_ranges(t['books'])}")
     total = len(result["sets"]) + len(result["titles"])
+    _hint_names(line for ob in out_books.values() for s in ob["sets"].values()
+                for mac in s["ctrl"] + s["alt"] if mac for line in mac["lines"])
     if warnings:
         print(f"\n{len(warnings)} placeholder(s) to edit before use (listed above).")
     if not total:
@@ -180,6 +182,7 @@ def cmd_pull(args):
         else:
             print(f"warning {d['label']} (Set {d['set']}) differs from data/ in {len(d['books'])} of {d['total']} "
                   f"books ({_ranges(d['books'])}) and not identically; not changing {d['label']}")
+    _hint_names(result["files"].values())
     if not result["files"]:
         print("data/ already matches the game; nothing to write.")
         return 0

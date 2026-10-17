@@ -47,7 +47,7 @@ body {
   height: 100%;
   overflow: hidden;
   color: var(--text);
-  font-family: "Noto Sans", "DejaVu Sans", "Segoe UI", system-ui, sans-serif;
+  font-family: "Noto Sans", "Noto Sans CJK JP", "Noto Sans JP", "DejaVu Sans", "Segoe UI", system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.25;
   background:
@@ -145,7 +145,7 @@ h2 {
 #inspector .slotname { color: var(--gold); font-weight: 700; font-size: .85rem; }
 #inspector .title { font-size: 1.2rem; font-weight: 700; }
 #inspector .state { margin-left: auto; font-size: .72rem; color: var(--dim); }
-#inspector ol { list-style: none; margin: .25rem 0 0; padding: 0; font-family: "DejaVu Sans Mono", "Noto Sans Mono", monospace; font-size: .74rem; }
+#inspector ol { list-style: none; margin: .25rem 0 0; padding: 0; font-family: "DejaVu Sans Mono", "Noto Sans Mono", "Noto Sans Mono CJK JP", "Noto Sans CJK JP", monospace; font-size: .74rem; }
 #inspector li { padding: .1rem .35rem; border-radius: .25rem; position: relative; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 #inspector li::before { content: attr(data-mark); display: inline-block; width: 1.1rem; color: var(--faint); }
 #inspector li.active { background: rgba(255, 215, 106, .16); color: var(--gold); }
@@ -212,6 +212,12 @@ h2 {
 .cl.ability { color: var(--c-ability); } .cl.fail { color: var(--c-fail); } .cl.note { color: var(--c-note); font-style: italic; }
 .cl.echo { color: var(--c-echo); }
 .cl .call { color: var(--gold); }
+/* auto-translate phrases and icons inside macro text and chat */
+.at { color: var(--gold); white-space: nowrap; }
+.at::before { content: "\00AB"; opacity: .7; margin-right: .08em; }
+.at::after { content: "\00BB"; opacity: .7; margin-left: .08em; }
+.at.hex { color: var(--dim); font-size: .85em; }
+.ico { color: var(--c-ability); font-size: .85em; border: .05rem solid currentColor; border-radius: .25rem; padding: 0 .2em; }
 
 /* --- entity lists --------------------------------------------------------- */
 #nearby { grid-area: nearby; }

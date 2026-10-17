@@ -8,7 +8,7 @@ import glob
 import json
 import os
 
-from . import layouts
+from . import atnames, layouts
 
 SLOTS_PER_ROW = 10
 SETS_PER_BOOK = 10
@@ -60,11 +60,14 @@ def load_plan(path):
         "equipsetsSupported": raw.get("equipsetsSupported", True),
         "emitSkeletons": raw.get("emitSkeletons", False),
         "baseline": raw.get("baseline", "keep"),
+        "atLanguage": raw.get("atLanguage", "en"),
         "sections": {},
     }
     errors = []
     if plan["bookCount"] not in (20, 40):
         errors.append(f"bookCount must be 20 or 40, got {plan['bookCount']!r}")
+    if plan["atLanguage"] not in atnames.LANGUAGES:
+        errors.append(f"atLanguage must be one of {', '.join(atnames.LANGUAGES)}, got {plan['atLanguage']!r}")
     if plan["baseline"] not in ("blank", "keep"):
         errors.append(f"baseline must be 'blank' or 'keep', got {plan['baseline']!r}")
     for key in layout.sections:
@@ -142,6 +145,7 @@ def load(plan_path):
     kind is "job", "skeleton" or a section key ("hub", "chat", "emotes").
     """
     plan = load_plan(plan_path)
+    atnames.language = plan["atLanguage"]       # names in auto-translate tokens follow the plan
     layout = layouts.get(plan["layout"])
     shared = {n: _read_json(os.path.join(plan["dataDir"], f)) for n, (f, _) in layout.shared.items()}
     common = shared[COMMON_SET]

@@ -26,6 +26,11 @@ const SETTINGS_KEY = 'ffxi-macro-emulator';
 // --- small helpers ----------------------------------------------------------
 
 const $ = (s) => document.querySelector(s);
+/** Escape text, then show auto-translate codes as their name (or hex) and icons as small tags. */
+const fmt = (s) => esc(s)
+  .replace(/&lt;at:([0-9A-Fa-f]{8})(?:\|(.*?))?&gt;/g, (m, hex, name) =>
+    name ? `<span class="at" title="${hex}">${name}</span>` : `<span class="at hex">${hex}</span>`)
+  .replace(/&lt;ico:([A-Za-z0-9]+)&gt;/g, '<span class="ico">$1</span>');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const now = () => performance.now();
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -1020,7 +1025,7 @@ function renderInspector() {
     const label = `${look.row === 'ctrl' ? 'Ctrl' : 'Alt'} ${slotKey(look.i)}`;
     if (!m) { el.innerHTML = `<div class="head"><span class="slotname">${label}</span><span class="title">Empty</span></div><div class="empty">Nothing happens when this slot fires.</div>${purpose}`; return; }
     el.innerHTML = `<div class="head"><span class="slotname">${label}</span><span class="title">${esc(m.title)}</span><span class="state">preview</span></div>`
-      + `<ol>${m.lines.map((l) => `<li data-mark="·">${esc(l)}</li>`).join('')}</ol>`
+      + `<ol>${m.lines.map((l) => `<li data-mark="·">${fmt(l)}</li>`).join('')}</ol>`
       + (m.placeholder ? `<div class="note">Placeholder: ${esc(m.placeholder)}</div>` : '') + purpose;
     return;
   }
@@ -1033,7 +1038,7 @@ function renderInspector() {
   const status = state.sub ? 'choose a target' : r.cancelled ? 'cancelled' : r.done ? 'finished' : 'running';
   const marks = { pending: '·', active: '▶', waiting: '⏳', done: '✓', failed: '✗', cancelled: '–', skipped: '–' };
   el.innerHTML = `<div class="head"><span class="slotname">${label}</span><span class="title">${esc(r.macro.title)}</span><span class="state">${status}</span></div>`
-    + `<ol>${r.lines.map((l, i) => `<li class="${l.state}" data-mark="${marks[l.state]}" data-i="${i}">${esc(l.text)}${l.state === 'waiting' ? '<span class="wait"></span>' : ''}</li>`).join('')}</ol>`
+    + `<ol>${r.lines.map((l, i) => `<li class="${l.state}" data-mark="${marks[l.state]}" data-i="${i}">${fmt(l.text)}${l.state === 'waiting' ? '<span class="wait"></span>' : ''}</li>`).join('')}</ol>`
     + purpose;
 }
 
@@ -1125,7 +1130,7 @@ function renderHints() {
 
 function renderChat() {
   $('#chat-lines').innerHTML = chatLines.slice(-40).map((l) =>
-    `<div class="cl ${l.cls}"><span class="ts">${l.ts}</span>${esc(l.text).replace(/♪/g, '<span class="call">♪</span>')}</div>`).join('');
+    `<div class="cl ${l.cls}"><span class="ts">${l.ts}</span>${fmt(l.text).replace(/♪/g, '<span class="call">♪</span>')}</div>`).join('');
 }
 
 /** Cheap periodic refresh: timers, bars and wait progress. */

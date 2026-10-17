@@ -7,7 +7,7 @@ The example macros (files 03–07) are written in a **canonical format** defined
 ```jsonc
 // Macro: an object, or null for an empty slot
 {
-  "title": "SATA",                       // 1-8 ASCII chars
+  "title": "SATA",                       // 1-8 bytes as stored (ASCII; Japanese costs 2 each)
   "lines": [                             // 1-6 command lines
     "/ja \"Sneak Attack\" <me> <wait 1>",
     "/ja \"Trick Attack\" <me> <wait 1>",
@@ -62,9 +62,9 @@ A **plan** is the list of books to import, plus a config:
 | # | Rule |
 |---|---|
 | V1 | Every set has exactly 10 `ctrl` and 10 `alt` entries. |
-| V2 | Title: 1–8 characters, printable ASCII. |
+| V2 | Title: 1–8 bytes as stored, printable ASCII or game characters (Japanese and accented letters cost 1–2 bytes, `<at:…>` codes 6). |
 | V3 | 1–6 lines per macro. |
-| V4 | Every line starts with `/`, is printable ASCII and is ≤ 60 characters. |
+| V4 | Every line starts with `/`, is storable (printable ASCII, characters the game has a code for, or valid tokens) and is ≤ 60 bytes as stored. |
 | V5 | No line matches `^/wait\b`. Waits are inline only. |
 | V6 | `<wait n>` occurs at most once per line, is the final token, and `n` is an integer ≥ 1. |
 | V7 | Quotes are balanced on every line. |

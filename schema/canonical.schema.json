@@ -82,6 +82,7 @@
         },
         "equipsetsSupported": {"type": "boolean", "default": true},
         "emitSkeletons": {"type": "boolean", "default": false},
+        "atLanguage": {"enum": ["en", "ja", "de", "fr"], "default": "en", "description": "Language of the names shown inside auto-translate tokens (<at:HEX|Name>) when a names file exists (macros.py gamedata). The hex is what counts."},
         "baseline": {"enum": ["blank", "keep"], "default": "keep", "description": "blank: unmanaged sets of pushed books are emptied in the game. keep: they are left exactly as they are in the game."}
       }
     }
