@@ -1,11 +1,11 @@
 """Macro emulator: serve the placed books to a browser UI with gamepad support.
 
-The books come from the same load -> apply_plan -> validate path as `build`,
+The books come from the same load -> apply_plan -> validate path as `push`,
 so the emulator shows what an import would put in game: Common in Set 10,
 plan remaps, skeleton books. Validation problems are reported, not fatal, so
 work in progress can still be tried out.
 
-Nothing here touches out/ or the exports.
+Nothing here touches the game folder.
 """
 import glob
 import json

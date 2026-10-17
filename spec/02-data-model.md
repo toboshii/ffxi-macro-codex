@@ -1,6 +1,6 @@
 # 02 — Canonical Data Model & Validation
 
-The example macros (files 03–07) are written in a **canonical format** defined here. It is independent of any importer. The implementation keeps the canonical data as its source of truth and converts it to the importer's JSON in a separate adapter step (see `README.md`).
+The example macros (files 03–07) are written in a **canonical format** defined here. It is independent of the game's file format. The implementation keeps the canonical data as its source of truth and converts it to and from the game's macro files in a separate step (see `README.md` and `GAMEFILES.md`).
 
 ## 1. Shapes
 
@@ -28,7 +28,7 @@ The example macros (files 03–07) are written in a **canonical format** defined
 // Book
 {
   "book": 6,                             // 1-40
-  "name": "THF",                         // write as the book title if the importer supports it
+  "name": "THF",                         // can be written as the book name (mcr.ttl, 15 characters max)
   "sets": [ /* only the sets this system manages */ ]
 }
 ```
@@ -48,14 +48,14 @@ A **plan** is the list of books to import, plus a config:
 ## 2. Indexing
 
 - `ctrl[0]` is Ctrl 1 and `ctrl[9]` is Ctrl 10. Same for `alt`.
-- Book and set numbers are **1-based** in the canonical data. If the importer uses 0-based indexes, convert only in the adapter.
+- Book and set numbers are **1-based** in the canonical data. The game files are 0-based internally; convert only in `gamefile.py`.
 
 ## 3. Ownership: what an import may touch
 
 - A book in the plan is **managed**. A set listed in a managed book is **managed**.
 - Sets not listed in a managed book (e.g. Chat Sets 2–9) are **unmanaged** and must not be changed.
 - Books not in the plan must not be changed at all.
-- If the importer can only replace whole books, the adapter must first read the player's existing book (from an export) and merge the managed sets into it. If no export is available, it must stop with an explanation rather than blank the unmanaged sets.
+- The game stores one set per file, so a push writes exactly the managed sets and leaves every other file alone. Unmanaged sets of a pushed book are emptied only when the plan's `baseline` is `blank`.
 
 ## 4. Validation rules (all must pass before anything is written)
 
@@ -77,7 +77,7 @@ A **plan** is the list of books to import, plus a config:
 
 The reference generator that produced files 03–07 already enforces V1–V6. The implementation must enforce all thirteen.
 
-## 5. Transformations the adapter may need
+## 5. Transformations applied on the way to the game
 
 - **Wait migration:** for legacy input containing `/wait n` lines, merge each wait into the end of the previous line as `<wait n>` (rounding up to a whole second) and delete the wait line. If the previous line already has a wait, add the two together.
 - **No-equipset mode:** replace each macro whose only line is `/equipset N` with `null`. Strip `/equipset` lines from multi-line macros, and drop the macro if no lines remain.

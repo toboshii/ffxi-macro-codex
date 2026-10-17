@@ -1,21 +1,43 @@
 # ffxi-macros: Vana'diel Macro Codex builder
 
-Turns the documented macro system in `spec/` into Macro Editor import files
-(`*.ai.txt`). Python 3 standard library only.
+Keeps your FFXI macros as JSON (the macro system in `spec/`) and syncs them with
+the game's own macro files, in both directions, with no other tool in between.
+Python 3 standard library only.
 
 ```
-./macros.py validate [--plan data/plan.json]
-./macros.py build    [--plan data/plan.json] [--out out/] [--exports ..] [--books 6,23] [--dry-run]
-./macros.py migrate-waits <data file>      # legacy "/wait n" lines -> inline "<wait n>"
-./macros.py emulate  [--plan data/plan.json] [--windowed] [--no-browser] [--port 8765]
-# build, validate and emulate also take --layout center (= --plan data/center/plan.json)
+./macros.py where                                   # find your character folder (USER/<id>)
+./macros.py pull     --user-dir USER/<id>           # game files -> data/*.json
+./macros.py validate                                # check data/ against the rules
+./macros.py push     --user-dir USER/<id>           # data/*.json -> game files (backs up first)
+./macros.py restore  --user-dir USER/<id> --latest  # undo a push
+./macros.py emulate                                 # try the layout with a controller
+./macros.py migrate-waits <data file>               # legacy "/wait n" lines -> inline "<wait n>"
 python3 -m unittest discover -s tests
 ```
 
-`build` validates first and writes nothing if any rule fails. `--exports`
-is the folder of Macro Editor exports (default: the folder that contains
-this project). Every emitted book needs an export, which supplies the file
-header and character id.
+`pull`, `push`, `validate` and `emulate` take `--plan` or `--layout center`
+(= `--plan data/center/plan.json`), and `--user-dir` can be replaced by
+`FFXI_USER_DIR`. `pull` and `push` take `--books` and `--dry-run`.
+
+## Workflow: game -> JSON -> edit -> game
+
+1. **Pull.** Close the game (it saves macros on logout). `./macros.py pull --dry-run`
+   shows what would change in `data/`; drop `--dry-run` to write it. Slots that match
+   what the plan would have pushed are left exactly as they are, so a pull only
+   touches what you changed in game. Set names, purposes and placeholders are kept.
+   To start from a job's existing in-game macros, add `--add-books N` (the game book
+   number of a job that has no data file yet).
+2. **Edit** `data/books/*.json` by hand, or with AI. `./macros.py validate` lists what
+   breaks a rule, and `./macros.py emulate` lets you feel the layout first.
+3. **Push.** Log out of the game, then `./macros.py push --dry-run` and `./macros.py push`.
+   It only rewrites sets that changed, after copying every `mcr*` file to
+   `USER/<id>/macrocodex-backups/`. It refuses while the game is running, and on damaged
+   files. `restore` puts a backup back. `--set-book-names` also writes book names.
+
+Common (and Social in the center layout) are shared definitions. If you edit one in
+game, `pull` reports it, and `--update-common` takes it when every book got the same
+edit. See `GAMEFILES.md` for the file format and the text tokens (`<at:...>`, `<b:..>`)
+used for auto-translate and non-ASCII text.
 
 ## Layout
 
@@ -24,17 +46,16 @@ header and character id.
 | `spec/` | The system spec (authoritative). |
 | `data/plan.json` | 40-book plan: shared books, `jobMap` (book map, drives Hub jumps), `jobBooks` (jobs with data), flags. |
 | `data/plan-20book.json` | 20-book variant: Hub/Chat/Emotes share book 19 (Sets 1-2 / 3-4 / 5), DNC in book 20, SCH unplaced. |
-| `data/common.json` | Set 10, injected into every emitted book. |
+| `data/common.json` | Set 10, injected into every pushed book. |
 | `data/books/*.json` | Canonical books, written against the 40-book numbering. Set 10 omitted. |
 | `schema/canonical.schema.json` | JSON Schema for the canonical shapes and the plan. |
-| `src/macrocodex/` | `load` → `transform` → `validate` → `adapter`, plus `cli`. |
+| `src/macrocodex/` | `load` → `transform` → `validate`, `gamefile` / `gametext` / `gamesync` (game files), plus `cli`. |
 | `tools/seed_data.py` | Re-extracts `data/` from the spec's JSON blocks. |
 | `tools/render_spec.py` | Renders canonical sets as spec sections (table + JSON). Use it to keep `spec/` in sync when changing macros. |
-| `out/` | Generated; wiped and rewritten by each build. Never edit it. |
 | `src/macrocodex/emulator.py`, `web/` | The macro emulator (below): local server plus browser UI. |
 | `data/center/` | Alternative "center" layout: its own plans, Common, Social and books. See `data/center/LAYOUT.md`. |
 | `src/macrocodex/layouts.py` | What differs per layout (shared sets, shared books, skeletons). The plan's `layout` picks one. |
-| `ADAPTER_NOTES.md` | How the Macro Editor format was pinned. |
+| `GAMEFILES.md` | The game's macro file format, how the codex reads and writes it, and the text tokens. |
 
 ## Layouts
 
@@ -49,13 +70,14 @@ own `plan*.json`, `common.json` (plus `social.json` for center) and `books/`.
 
 - **`emitSkeletons`** (currently `true`): every job in `jobMap` without a data
   file gets a navigation-only book (slot 10 on Sets 1–9, plus Common). Hub
-  jumps then never land in an unrelated old book.
-- **`baseline`** (currently `"blank"`): non-managed sets in emitted books are emptied.
-  `"export"` keeps them as exported.
+  jumps then never land in an unrelated old book. **A push replaces those
+  books' macros**, so pull them first (`--add-books`) if you want to keep them.
+- **`baseline`** (currently `"blank"`): non-managed sets in pushed books are emptied.
+  `"keep"` leaves them as they are in the game.
 - **`equipsetsSupported`**: `false` drops `/equipset` slots and lines, for era
   servers.
 
-Spare books (26–40 in the 40-book layout) are never emitted.
+Spare books (26–40 in the 40-book layout) are never touched.
 
 ## Adding a job
 
@@ -63,24 +85,24 @@ Spare books (26–40 in the 40-book layout) are never emitted.
    `data/books/NN-job.json`, using the 40-book number. Fill it in.
 2. Add the job to `jobBooks` in `data/plan.json`. Its book number must match
    `jobMap`.
-3. Run `./macros.py validate`, then `./macros.py build`.
+3. Run `./macros.py validate`, then `./macros.py push`.
 
 No code changes are needed. The job's skeleton book is replaced by the real one.
 
 ## Switching to 20 books
 
-Run `./macros.py build --plan data/plan-20book.json`, or copy its settings into
+Run `./macros.py push --plan data/plan-20book.json`, or copy its settings into
 `plan.json`. Common's Hub/Chat/Emotes jumps, the Hub's job jumps and the
 shared sections' own `>Set N` links are all regenerated from the plan.
 
 ## Macro emulator
 
 `./macros.py emulate` lets you try the layout with a controller before
-importing anything. It places the books exactly as `build` would (Common in
+pushing anything. It places the books exactly as `push` would (Common in
 Set 10, plan remaps, skeleton books), then opens a full-screen browser window
 showing FFXI-style macro palettes, a chat log, the current target, a nearby
-target list and a party list. It reads `data/` only and writes nothing to
-`out/` or the game.
+target list and a party list. It reads `data/` only and never touches the
+game folder.
 
 - **Controls follow 01 §2.** Hold LT for the Ctrl palette and RT for Alt.
   While a palette is held, the d-pad moves the cursor (left/right) and changes

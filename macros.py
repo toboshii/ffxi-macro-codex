@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Entry point: ./macros.py build|validate|migrate-waits|emulate (see README.md)."""
+"""Entry point: ./macros.py pull|push|restore|where|validate|migrate-waits|emulate (see README.md)."""
 import os
 import sys
 

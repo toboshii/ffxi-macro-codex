@@ -1,7 +1,7 @@
 # Vana'diel Macro Codex — Implementation Brief
 
 **Audience:** Claude Code, plus the player who will review the output.
-**Goal:** turn this documented FFXI macro system into JSON files that the player's macro import tool can load directly. Make it repeatable, validated, and easy to extend to new jobs.
+**Goal:** keep this documented FFXI macro system as JSON and sync it with the player's game macro files in both directions (`pull` and `push`). Make it repeatable, validated, and easy to extend to new jobs.
 
 ## Files in this package
 
@@ -9,7 +9,7 @@
 |---|---|
 | `README.md` | This brief: the task, architecture, safety rules, acceptance criteria. |
 | `01-system-spec.md` | The rulebook: game limits, the `<wait n>` rule, controller model, book map, set template, slot meanings, equipset numbering, 20-book variant. |
-| `02-data-model.md` | Canonical JSON shapes, ownership rules, the full validation list (V1–V13), and adapter transformations. |
+| `02-data-model.md` | Canonical JSON shapes, ownership rules, the full validation list (V1–V13), and the transformations applied on the way to the game files. |
 | `03-book-06-thief.md` | Thief book, Sets 1–10: tables plus canonical JSON. |
 | `04-book-23-hub.md` | Hub book (job jumps, targeting). |
 | `05-book-24-chat.md` | Chat book. |
@@ -19,20 +19,14 @@
 
 In files 03–07, the fenced `json` blocks are authoritative. The tables are for human reading.
 
-## Step 0 — Pin the importer's format (do this first)
+## Step 0 — The game's file format (settled)
 
-The importer's JSON schema is **not documented here**. Do not guess field names, nesting or indexing. Before writing the adapter:
-
-1. Ask the player for the import tool's name and link, plus any format documentation.
-2. Ask for a **sample file exported from their own game**, with at least one populated book. It shows the real field names, whether indexes are 0- or 1-based, how titles and lines are stored, and whether files are per book, per set or per character.
-3. From these, answer and record in `ADAPTER_NOTES.md`:
-   - Is the unit of import a book, a set, or everything?
-   - Does an import replace whole books, or can it patch single sets? This decides the merge behaviour in `02` §3.
-   - How are empty slots represented?
-   - Can book titles be set?
-   - Is there a line-length or title-length limit stricter than the ones in `01` §1?
-
-If any of these can't be answered, stop and ask the player. Don't ship an adapter built on assumptions.
+The codex reads and writes the game's own macro files (`mcr*.dat`) directly, so no import
+tool and no importer format are involved. The format, the answers to the questions an
+importer would have raised (unit, merge behaviour, empty slots, book titles, limits) and the
+text tokens are recorded in `GAMEFILES.md`. The short version: the unit is one set per file,
+single sets can be patched, an empty slot is all zeros, book names live in `mcr.ttl`, and
+titles and lines are limited to 8 and 60 bytes.
 
 ## Architecture
 
@@ -42,7 +36,7 @@ ffxi-macros/
 │   ├── plan.json                 # config from 02 §1 (book count, book map, jobBooks, flags)
 │   ├── common.json               # Set 10, from 07
 │   └── books/
-│       ├── 06-thf.json           # from 03 (Set 10 omitted, injected at build)
+│       ├── 06-thf.json           # from 03 (Set 10 omitted, injected when loaded)
 │       ├── 23-hub.json
 │       ├── 24-chat.json
 │       └── 25-emotes.json
@@ -51,16 +45,17 @@ ffxi-macros/
 │   ├── load        # read plan + books, inject Common into Set 10 of every managed book
 │   ├── validate    # V1–V13 from 02 §4; print every error with book/set/slot; non-zero exit on error
 │   ├── transform   # wait migration, no-equipset mode, 20-book remap (02 §5)
-│   └── adapter     # canonical → importer JSON (the only importer-specific code)
-├── out/            # generated importer files; never hand-edited
+│   └── gamefile / gametext / gamesync   # game macro files <-> canonical (the only game-specific code)
 ├── tests/
-└── ADAPTER_NOTES.md
+└── GAMEFILES.md
 ```
 
 Use any language. Python with only the standard library is a good default. The CLI should look like:
 
 ```
-build [--plan data/plan.json] [--out out/] [--books 6,23] [--dry-run]
+pull  --user-dir USER/<id> [--plan data/plan.json] [--books 6,23] [--dry-run]   # game files -> data/
+push  --user-dir USER/<id> [--plan data/plan.json] [--books 6,23] [--dry-run]   # data/ -> game files
+restore --user-dir USER/<id> [--latest | NAME]
 validate
 migrate-waits <file>   # rewrites legacy /wait lines into inline <wait n>
 ```
@@ -69,17 +64,17 @@ migrate-waits <file>   # rewrites legacy /wait lines into inline <wait n>
 
 ### Seeding the data
 
-Extract each fenced `json` block from files 03–07 into `data/` as is. Don't retype the macros. The Common set's navigation targets (`/macro book 23/24/25`) must be **generated from `plan.json`** at build time, so the 20-book variant works.
+Extract each fenced `json` block from files 03–07 into `data/` as is. Don't retype the macros. The Common set's navigation targets (`/macro book 23/24/25`) must be **generated from `plan.json`** when the plan is loaded, so the 20-book variant works.
 
 ### Skeleton books (optional, off by default)
 
-With `emitSkeletons: true`, the build also emits a book for every job in the book map that has no data file yet. Each contains only navigation slots (Ctrl 10 / Alt 10 on Sets 1–9) plus the Common set, so Hub jumps never land in an unrelated old book. This overwrites those books, so it stays off unless the player turns it on.
+With `emitSkeletons: true`, a push also writes a book for every job in the book map that has no data file yet. Each contains only navigation slots (Ctrl 10 / Alt 10 on Sets 1–9) plus the Common set, so Hub jumps never land in an unrelated old book. This overwrites those books, so it stays off unless the player turns it on.
 
 ## Safety rules
 
-1. **Back up first.** The player's macros live client-side in the game's `USER` folder. The README in `out/` must tell the player to copy that folder before importing.
-2. **Only write managed books and sets** (`02` §3). Never emit spare books 26–40, and never emit unmanaged sets.
-3. **Validate before writing.** The build refuses to write `out/` if any V-rule fails.
+1. **Back up first.** The player's macros live client-side in the game's `USER` folder. `push` copies every `mcr*` file to a timestamped backup before writing, refuses while the game is running, and `restore` undoes it.
+2. **Only write managed books and sets** (`02` §3). Never touch spare books 26–40, and never touch unmanaged sets (unless `baseline` is `blank`, which empties the unmanaged sets of pushed books).
+3. **Validate before writing.** `push` refuses to write if any V-rule fails.
 4. **Report placeholders** (V13). The Thief book has none now: Set 8 Alt 4 `Food` was `FOOD_NAME` and is set to Squid Sushi.
 
 ## Correction applied in this revision: inline waits
@@ -102,11 +97,12 @@ Other fixes from the same review:
 
 ## Acceptance criteria
 
-- [ ] `ADAPTER_NOTES.md` records the importer format, based on a real sample export.
+- [ ] `GAMEFILES.md` records the game file format, checked against real game files.
 - [ ] `data/` matches the JSON blocks in 03–07 exactly (a test diffs them).
 - [ ] `validate` passes on the shipped data. Tests prove each V-rule fails on a crafted bad input, especially V5/V6 (bare `/wait`, a misplaced `<wait>`, a non-integer wait).
 - [ ] `migrate-waits` turns `["/ja \"A\" <me>", "/wait 1", "/ja \"B\" <me>"]` into `["/ja \"A\" <me> <wait 1>", "/ja \"B\" <me>"]`.
-- [ ] `build` emits importer files for books 6, 23, 24 and 25 only, each with Common in Set 10, and no unmanaged sets.
+- [ ] `push` writes books 6, 23, 24 and 25 only (plus skeleton books when enabled), each with Common in Set 10, and leaves every other file in the game folder byte for byte as it was.
+- [ ] `pull` then `push` returns the same game files, and `push` then `pull` leaves `data/` unchanged.
 - [ ] Changing `plan.json` to the 20-book layout rewrites every Common/Hub jump correctly, and validation still passes.
 - [ ] Adding a job takes only a new file in `data/books/` and an entry in `plan.json`, with no code changes.
-- [ ] `out/README.md` tells the player how to back up and import, and lists any placeholders to edit.
+- [ ] `push` prints a per-set summary and the placeholders to edit, and the backup can be restored.

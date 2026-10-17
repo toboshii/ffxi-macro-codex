@@ -5,12 +5,12 @@ changed by anything here. Pick this one with:
 
 ```
 ./macros.py validate --layout center
-./macros.py build    --layout center            # or --plan data/center/plan-20book.json
+./macros.py push     --layout center            # or --plan data/center/plan-20book.json
 ./macros.py emulate  --layout center            # or Options > Layout / plan in the emulator
 ```
 
 The JSON files in this folder are the source of truth. Line rules, equipset
-numbering, wait rules and the importer format are the same as in `spec/`.
+numbering, wait rules and the game file format are the same as in `spec/`.
 
 ## What it assumes about the controller
 

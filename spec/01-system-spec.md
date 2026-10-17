@@ -11,7 +11,7 @@ The Vana'diel Macro Codex is a macro layout for Final Fantasy XI built for **gam
 | Macros per set | 20 | 10 on the **Ctrl** row, 10 on the **Alt** row. |
 | Lines per macro | 6 max | Lines are scarce. Never spend one on a bare wait. |
 | Title length | 8 characters max | ASCII only. |
-| Line length | Keep ≤ 60 characters | Treat as a hard limit unless the importer documents a different one. |
+| Line length | Keep ≤ 60 characters | Treat as a hard limit. The game file stores at most 60 bytes per line (an auto-translate token costs 6). |
 | Equipment sets | 100 | Used via `/equipset N`. |
 
 ### The wait rule (important)
@@ -41,7 +41,7 @@ Delays are written **inline at the end of the line that should be followed by th
 - In the game's gamepad config, **L2/LT opens the Ctrl palette** and **R2/RT opens the Alt palette**. Both are set to *hold* mode, not toggle.
 - While a palette is held, the d-pad moves through it: up/down changes set, left/right moves the cursor, and confirm fires the selected macro.
 - Every slot costs cursor travel, so **lower slot numbers hold the most-used actions**. Slot 10 is always navigation.
-- Optional: the Windower addon XIVCrossbar fires trigger + face/d-pad combos with no cursor travel. This layout maps onto it unchanged. It is out of scope for the importer.
+- Optional: the Windower addon XIVCrossbar fires trigger + face/d-pad combos with no cursor travel. This layout maps onto it unchanged. It is out of scope for the codex.
 
 ## 3. The five rules
 
@@ -85,7 +85,7 @@ Delays are written **inline at the end of the line that should be followed by th
 | 9 | Content | Empty except navigation. Filled per event. |
 | 10 | Common | Identical in every book (`07-common-set.md`). |
 
-**Sub-job swap workflow:** Sets 3–5 are the stored copies. When the player changes sub job, they use the in-game *Copy Macro Set* to paste the matching library set onto Set 1. The importer ships Set 1 as a copy of Set 3.
+**Sub-job swap workflow:** Sets 3–5 are the stored copies. When the player changes sub job, they use the in-game *Copy Macro Set* to paste the matching library set onto Set 1. The codex ships Set 1 as a copy of Set 3.
 
 ## 6. Slot meanings (every combat page: Sets 1, 3, 4, 5)
 
@@ -139,7 +139,7 @@ If a job has nothing for a slot, **leave the slot empty**. Don't reuse it for so
 
 For casters, "TP" means the job's main idle/engaged set and "WS" its nuke or cure-potency set. The order stays the same.
 
-The macros only *call* equipsets. Creating the equipment sets themselves is done in game and is out of scope for the importer.
+The macros only *call* equipsets. Creating the equipment sets themselves is done in game and is out of scope for the codex.
 
 ## 8. 20-book variant (era/private servers)
 
@@ -148,5 +148,5 @@ If the client has only 20 books:
 - Books 1–18 stay as job books (WAR through PUP, the 75-era jobs plus PUP). DNC and SCH move to whichever books the player chooses. Make this a config value.
 - **Book 19:** Hub in Sets 1–2, Chat in Sets 3–4, Emotes in Set 5, Sets 6–9 free, Set 10 Common.
 - **Book 20:** free.
-- Common's navigation lines then point at book 19 and the matching sets. The importer must generate Common's jump lines from the book map config, not hard-code 23/24/25.
+- Common's navigation lines then point at book 19 and the matching sets. The codex must generate Common's jump lines from the book map config, not hard-code 23/24/25.
 - Era servers may not support `/equipset`. Gear slots are then left empty (see `02-data-model.md` §5).

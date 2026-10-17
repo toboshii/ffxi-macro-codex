@@ -35,7 +35,7 @@ def main():
     (common,) = json_blocks_from(os.path.join(SPEC, "07-common-set.md"))
     dump(common, os.path.join(DATA, "common.json"))
     for spec_file, number, name, out in BOOKS:
-        # Set 10 is omitted from book files; it is injected from common.json at build.
+        # Set 10 is omitted from book files; it is injected from common.json when loaded.
         sets = [s for s in json_blocks_from(os.path.join(SPEC, spec_file)) if s["set"] != 10]
         dump({"book": number, "name": name, "sets": sets}, os.path.join(DATA, "books", out))
 

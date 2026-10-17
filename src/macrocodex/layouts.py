@@ -8,7 +8,7 @@ A plan picks one with "layout" (default "classic"):
   (Set 10) are in every book, the most used actions sit in the middle of each
   bar, Ctrl 10 / Alt 10 target and Alt 1 jumps to Travel (Set 8).
 
-Everything else (line rules, equipsets, adapter, remaps) is shared.
+Everything else (line rules, equipsets, game files, remaps) is shared.
 """
 import copy
 

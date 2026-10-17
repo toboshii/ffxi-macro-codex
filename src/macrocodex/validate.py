@@ -1,18 +1,17 @@
-"""Validation rules V1-V13 (02 §4) plus importer limits (ADAPTER_NOTES.md).
+"""Validation rules V1-V13 (02 §4), with game-file limits (GAMEFILES.md).
 
 Runs on the output model from transform.apply_plan, i.e. exactly what will
 be written. Every message names book / set / slot.
 """
 import re
 
-from . import layouts
+from . import gametext, layouts
 from .transform import _strip
 
 MAX_TITLE = 8
 MAX_LINES = 6
 MAX_LINE_LEN = 60
 
-_PRINTABLE = re.compile(r"^[\x20-\x7e]*$")
 _BARE_WAIT = re.compile(r"^/wait\b", re.I)
 _ANY_WAIT = re.compile(r"<wait\b[^>]*>", re.I)
 _GOOD_TRAILING_WAIT = re.compile(r" <wait ([1-9]\d*)>$")
@@ -20,7 +19,6 @@ _MACRO_BOOK = re.compile(r"^/macro book\b\s*(\S*)")
 _MACRO_SET = re.compile(r"^/macro set\b\s*(\S*)")
 _EQUIPSET = re.compile(r"^/equipset\b\s*(\S*)")
 _NUMBER = re.compile(r"^\d+$")
-_VARIABLE = re.compile(r"[{}]")
 
 ROWS = (("ctrl", "Ctrl"), ("alt", "Alt"))
 COMBAT_SETS = (1, 3, 4, 5)
@@ -36,16 +34,19 @@ def _where(book, set_no, origin, row=None, idx=None, macro=None):
 
 
 def check_line(line, plan, valid_books):
-    """Line-level rules V4-V9 plus importer limits. Returns a list of (rule, message)."""
+    """Line-level rules V4-V9 plus game-file limits. Returns a list of (rule, message)."""
     out = []
     if not isinstance(line, str):
         return [("V4", f"line is not a string: {line!r}")]
     if not line.startswith("/"):
         out.append(("V4", f"line does not start with '/': {line!r}"))
-    if not _PRINTABLE.match(line):
-        out.append(("V4", f"line has non-printable or non-ASCII characters: {line!r}"))
-    if len(line) > MAX_LINE_LEN:
-        out.append(("V4", f"line is {len(line)} characters (max {MAX_LINE_LEN}): {line!r}"))
+    try:
+        size = gametext.encoded_len(line)
+    except gametext.TextError as e:
+        out.append(("V4", f"line is not printable ASCII or valid tokens ({e}): {line!r}"))
+    else:
+        if size > MAX_LINE_LEN:
+            out.append(("V4", f"line is {size} bytes in the game file (max {MAX_LINE_LEN}): {line!r}"))
     if _BARE_WAIT.match(line):
         out.append(("V5", f"bare wait line; use an inline <wait n> on the previous line: {line!r}"))
     waits = _ANY_WAIT.findall(line)
@@ -74,8 +75,6 @@ def check_line(line, plan, valid_books):
         arg = m.group(1)
         if not _NUMBER.match(arg) or not 1 <= int(arg) <= 100:
             out.append(("V9", f"/equipset needs a set 1-100: {line!r}"))
-    if _VARIABLE.search(line):
-        out.append(("IMP", f"braces are Macro Editor variables ({{Name}}); not allowed: {line!r}"))
     return out
 
 
@@ -87,8 +86,8 @@ def check_macro(macro, plan, valid_books):
         return [("V1", f"slot must be a macro object or null, got {macro!r}")]
     out = []
     title = macro.get("title")
-    if not isinstance(title, str) or not 1 <= len(title) <= MAX_TITLE or not _PRINTABLE.match(title):
-        out.append(("V2", f"title must be 1-{MAX_TITLE} printable ASCII characters, got {title!r}"))
+    if not isinstance(title, str) or not gametext.is_valid(title) or not 1 <= gametext.encoded_len(title) <= MAX_TITLE:
+        out.append(("V2", f"title must be 1-{MAX_TITLE} bytes of printable ASCII or tokens, got {title!r}"))
     lines = macro.get("lines")
     if not isinstance(lines, list) or not 1 <= len(lines) <= MAX_LINES:
         n = len(lines) if isinstance(lines, list) else lines

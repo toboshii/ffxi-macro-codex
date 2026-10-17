@@ -1,4 +1,4 @@
-"""Emulator payload and server: it must show what `build` would place."""
+"""Emulator payload and server: it must show what `push` would place."""
 import json
 import unittest
 import urllib.error

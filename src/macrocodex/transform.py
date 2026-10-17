@@ -147,6 +147,66 @@ def remap_macro(macro, context, plan):
     return out
 
 
+def unremap_macro(macro, context, plan, section_sizes):
+    """Inverse of remap_macro: game text back to canonical numbering (for pull).
+
+    context is the section key whose canonical set this slot belongs to, or None.
+    section_sizes is {section key: number of canonical sets}; in a shared book
+    (20-book layout) the set number after a `/macro book` line tells which
+    section the jump lands in. Lines that name an unknown book are left alone.
+    """
+    if macro is None:
+        return None
+    section = context
+    lines = []
+    src = macro["lines"]
+    for i, line in enumerate(src):
+        m = _MACRO_BOOK.match(line)
+        if m:
+            game = int(m.group(1))
+            nxt = next((_MACRO_SET.match(l) for l in src[i + 1:] if _MACRO_SET.match(l)), None)
+            target = _game_target(game, int(nxt.group(1)) if nxt else None, plan, section_sizes)
+            if target is None:
+                lines.append(line)
+                section = None
+                continue
+            kind, key, canon = target
+            section = key if kind == "section" else None
+            lines.append(f"/macro book {canon}{m.group(2)}")
+            continue
+        m = _MACRO_SET.match(line)
+        if m:
+            s = int(m.group(1))
+            if section is not None and s != COMMON_SET:
+                s = s - plan["sections"][section]["set"] + 1
+            lines.append(f"/macro set {s}{m.group(2)}")
+            continue
+        lines.append(line)
+    if lines == src:
+        return macro
+    out = dict(macro, lines=lines)
+    if _NAV_TITLE.match(macro["title"]) and len(lines) == 1:
+        m = _MACRO_SET.match(lines[0])
+        if m:
+            out["title"] = f">Set {m.group(1)}"
+    return out
+
+
+def _game_target(game, game_set, plan, section_sizes):
+    """Game book number (and the set it jumps to) -> ("job"|"section", key, canonical number)."""
+    for job, n in plan["jobMap"].items():
+        if n == game:
+            return "job", job, CANONICAL_JOBS[job]
+    here = [(key, sec) for key, sec in plan["sections"].items() if sec["book"] == game]
+    for key, sec in here:
+        if game_set is not None and sec["set"] <= game_set < sec["set"] + section_sizes.get(key, 1):
+            return "section", key, CANONICAL_SECTIONS[key]
+    if here and game_set is None:
+        key = here[0][0]
+        return "section", key, CANONICAL_SECTIONS[key]
+    return None
+
+
 def _map_set(s, context, plan):
     """Apply remap then no-equipset mode to every slot of a set (copy)."""
     s = copy.deepcopy(s)
@@ -200,6 +260,7 @@ def apply_plan(codex):
                 continue
             placed = _map_set(s, context, plan)
             placed["_origin"] = plan["sharedSets"][n] if is_common else f"{book['name']} set {n}"
+            placed["_src"] = None if is_common else (book["name"], n)  # canonical book name and set
             placed["_kind"] = kind
             if target in ob["sets"]:
                 prev = ob["sets"][target]

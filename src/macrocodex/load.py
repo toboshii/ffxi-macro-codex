@@ -59,14 +59,14 @@ def load_plan(path):
         "jobBooks": dict(raw["jobBooks"]),
         "equipsetsSupported": raw.get("equipsetsSupported", True),
         "emitSkeletons": raw.get("emitSkeletons", False),
-        "baseline": raw.get("baseline", "export"),
+        "baseline": raw.get("baseline", "keep"),
         "sections": {},
     }
     errors = []
     if plan["bookCount"] not in (20, 40):
         errors.append(f"bookCount must be 20 or 40, got {plan['bookCount']!r}")
-    if plan["baseline"] not in ("blank", "export"):
-        errors.append(f"baseline must be 'blank' or 'export', got {plan['baseline']!r}")
+    if plan["baseline"] not in ("blank", "keep"):
+        errors.append(f"baseline must be 'blank' or 'keep', got {plan['baseline']!r}")
     for key in layout.sections:
         entry = raw["books"].get(key)
         if entry is None:

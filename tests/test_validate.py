@@ -202,10 +202,20 @@ class Rules(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertTrue(any("Pick an item" in w and "set 9 Ctrl 1" in w for w in warnings))
 
-    # importer limit
-    def test_importer_variable_braces(self):
+    # game-file limits
+    def test_braces_are_fine_in_game_text(self):
         self.put("/p {Name}")
-        self.assertRule("IMP")
+        self.assertEqual(self.errors(), [])
+
+    def test_tokens_count_as_bytes(self):
+        self.put("/p " + "<at:02020A13>" * 9)           # 3 + 6 x 9 = 57 bytes
+        self.assertEqual(self.errors(), [])
+        self.put("/p " + "<at:02020A13>" * 10)          # 63 bytes
+        self.assertRule("V4")
+        self.put("/p caf\u00e9")
+        self.assertRule("V4")
+        self.put("/p <at:12>")
+        self.assertRule("V4")
 
 
 if __name__ == "__main__":

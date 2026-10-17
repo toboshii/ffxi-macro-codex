@@ -82,7 +82,7 @@
         },
         "equipsetsSupported": {"type": "boolean", "default": true},
         "emitSkeletons": {"type": "boolean", "default": false},
-        "baseline": {"enum": ["blank", "export"], "default": "export", "description": "blank: unmanaged sets of emitted books are emptied. export: they are kept exactly as exported."}
+        "baseline": {"enum": ["blank", "keep"], "default": "keep", "description": "blank: unmanaged sets of pushed books are emptied in the game. keep: they are left exactly as they are in the game."}
       }
     }
   }

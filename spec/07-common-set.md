@@ -1,6 +1,6 @@
 # Set 10 — Common (shared by every book)
 
-This set is written to **Set 10 of every book the system manages**: each implemented job book, books 23–25, and any skeleton job book. It must be byte-identical everywhere, so the importer should generate it from this one definition rather than copying text per book.
+This set is written to **Set 10 of every book the system manages**: each implemented job book, books 23–25, and any skeleton job book. It must be byte-identical everywhere, so the tooling should generate it from this one definition rather than copying text per book.
 
 Its navigation slots assume the book map in `01-system-spec.md`: Ctrl 10 → Hub (book 23), Alt 9 → Chat (book 24), Alt 7 → Party management (book 24 Set 2), Alt 8 → Emotes (book 25), Alt 10 → Set 1 of the current book.
 

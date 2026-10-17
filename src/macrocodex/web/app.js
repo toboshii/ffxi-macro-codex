@@ -1,4 +1,4 @@
-/* Macro emulator UI. Loads /api/codex (the books as `build` would place them)
+/* Macro emulator UI. Loads /api/codex (the books as `push` would place them)
  * and emulates the FFXI gamepad macro palette (01 §2):
  *   LT held = Ctrl palette, RT held = Alt palette; while held the d-pad moves
  *   (left/right = slot, up/down = set) and confirm fires the macro.
@@ -1051,7 +1051,7 @@ function renderPalette() {
   }).join('');
   let pnote = '';
   if (!b) pnote = 'Not in this plan: in game, this book keeps whatever it has now';
-  else if (!s) pnote = codex.baseline === 'blank' ? 'Not managed: the import empties this set' : 'Not managed: kept as exported';
+  else if (!s) pnote = codex.baseline === 'blank' ? 'Not managed: a push empties this set' : 'Not managed: left as in game';
   // "Active bar only" keeps one row on screen: the held palette, else the last one used.
   const visible = settings.paletteRows === 'active' ? [open || state.lastRow || 'ctrl'] : ['ctrl', 'alt'];
   const rows = visible.map((row) => {

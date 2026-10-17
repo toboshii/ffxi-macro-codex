@@ -1,4 +1,7 @@
+import contextlib
 import copy
+import hashlib
+import io
 import json
 import os
 import shutil
@@ -8,7 +11,8 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from macrocodex import adapter  # noqa: E402
+from macrocodex import gamefile  # noqa: E402
+from macrocodex.cli import main  # noqa: E402
 from macrocodex.load import load  # noqa: E402
 from macrocodex.transform import apply_plan  # noqa: E402
 from macrocodex.validate import validate  # noqa: E402
@@ -17,8 +21,6 @@ DATA = os.path.join(ROOT, "data")
 PLAN = os.path.join(DATA, "plan.json")
 PLAN20 = os.path.join(DATA, "plan-20book.json")
 SPEC = os.path.join(ROOT, "spec")
-
-HEADER = "=== INSTRUCTIONS ===\r\nTest export.\r\n=== END INSTRUCTIONS ===\r\n\r\n"
 
 
 def resolved(plan=PLAN):
@@ -31,35 +33,56 @@ def run_validate(out, common, plan):
     return validate(out, common, plan)
 
 
-def export_text(book, filled=None):
-    """A Macro Editor export for one blank book; filled = {(page, slot): (title, lines)}."""
-    pages = [adapter.blank_page(p) for p in range(1, 11)]
-    for (p, slot), (title, lines) in (filled or {}).items():
-        m = next(m for m in pages[p - 1]["macros"] if m["slot"] == slot)
-        m["title"], m["lines"] = title, lines + [""] * (6 - len(lines))
-    data = {"format": "macro-editor-ai-v1", "character": "test123", "scope": "book",
-            "books": [{"book": book, "name": f"Book{book:02d}", "pages": pages}]}
-    doc = {"head": HEADER + adapter.BEGIN + "\r\n", "tail": "\r\n" + adapter.END + "\r\n",
-           "newline": "\r\n", "data": data}
-    return adapter.serialise(doc)
+def run(*argv):
+    """Run the CLI, returning (exit code, printed text)."""
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        try:
+            code = main(list(argv))
+        except SystemExit as e:
+            code = e.code if isinstance(e.code, int) else 2
+            buf.write(str(e.code) if not isinstance(e.code, int) else "")
+    return code, buf.getvalue()
+
+
+def read_bytes(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def write_bytes(path, data):
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def m(title, *lines):
+    return {"title": title, "lines": list(lines)}
+
+
+def ttl_bytes(book_count=40):
+    """A mcr.ttl (and mcr_2.ttl) with the game's default-looking names."""
+    out = {}
+    for first, name in ((1, "mcr.ttl"), (21, "mcr_2.ttl")):
+        body = b"".join(f"Book{i:02d}".encode().ljust(16, b"\0") for i in range(first, first + 20))
+        out[name] = b"\x01\0\0\0\xd0\x6b\x53\x04" + hashlib.md5(body).digest() + body
+    return out
 
 
 class Workspace:
-    """Temp copy of data/ plus fake exports for books 1-40, for build tests."""
+    """A temp copy of data/ plus a fake game folder (USER/<id>) with mcr.ttl and a few macros."""
 
-    def __init__(self, content_book=1):
+    def __init__(self, with_ttl=True):
         self.dir = tempfile.mkdtemp(prefix="macros-test-")
         self.data = os.path.join(self.dir, "data")
         shutil.copytree(DATA, self.data)
-        self.exports = os.path.join(self.dir, "exports")
-        self.out = os.path.join(self.dir, "out")
-        os.makedirs(self.exports)
-        for b in range(1, 41):
-            filled = {(1, "Ctrl1"): ("Old", ["/say old macro"]), (3, "Alt2"): ("Keep", ["/wave"])} \
-                if b == content_book else None
-            with open(os.path.join(self.exports, f"book-{b:02d}-Book{b:02d}.ai.txt"), "w",
-                      encoding="utf-8", newline="") as f:
-                f.write(export_text(b, filled))
+        self.user = os.path.join(self.dir, "USER", "16b2734")
+        os.makedirs(self.user)
+        if with_ttl:
+            for name, raw in ttl_bytes().items():
+                with open(os.path.join(self.user, name), "wb") as f:
+                    f.write(raw)
+        with open(os.path.join(self.user, "mcr.sys"), "wb") as f:
+            f.write(b"\x01\0\0\0\xd0\x6b\x53\x04" + bytes(16) + b"\xdc\0\0\0")
 
     def plan_path(self, name="plan.json"):
         return os.path.join(self.data, name)
@@ -73,23 +96,38 @@ class Workspace:
             json.dump(plan, f, indent=2)
         return plan
 
-    def out_files(self):
-        return sorted(f for f in os.listdir(self.out) if f.endswith(".ai.txt")) if os.path.isdir(self.out) else []
+    # the game folder
 
-    def read_out(self, book):
-        return adapter.read(os.path.join(self.out, f"book-{book:02d}-Book{book:02d}.ai.txt"))
+    def write_set(self, book, set_no, slots=None, header=None):
+        """Put a set in the game folder. slots: {index 0-19: macro}."""
+        s = gamefile.blank_set()
+        arr = [None] * 20
+        for i, mac in (slots or {}).items():
+            arr[i] = mac
+        s = s.with_slots(arr)
+        if header:
+            s.header = header
+        with open(gamefile.set_path(self.user, book, set_no), "wb") as f:
+            f.write(s.to_bytes())
+
+    def read_slots(self, book, set_no):
+        return gamefile.read_set(self.user, book, set_no).slots
+
+    def snapshot(self):
+        """{file name: sha1} of every game file, to prove what was and wasn't touched."""
+        out = {}
+        for name in sorted(os.listdir(self.user)):
+            path = os.path.join(self.user, name)
+            if os.path.isfile(path):
+                with open(path, "rb") as f:
+                    out[name] = hashlib.sha1(f.read()).hexdigest()
+        return out
+
+    def dat_files(self):
+        return sorted(f for f in os.listdir(self.user) if f.endswith(".dat"))
 
     def cleanup(self):
         shutil.rmtree(self.dir, ignore_errors=True)
-
-
-def page(doc, n):
-    return doc["data"]["books"][0]["pages"][n - 1]
-
-
-def slot(doc, n, name):
-    m = next(m for m in page(doc, n)["macros"] if m["slot"] == name)
-    return m["title"], [l for l in m["lines"] if l]
 
 
 def clone(x):
