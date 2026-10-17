@@ -1,0 +1,129 @@
+{
+  "set": 9,
+  "name": "Social",
+  "purpose": "Identical in every book, two presses up from Set 1. Emotes on Ctrl; linkshell, tells and party management on Alt. Replaces the Chat and Emotes books.",
+  "ctrl": [
+    {
+      "title": "Kneel",
+      "lines": [
+        "/kneel"
+      ]
+    },
+    {
+      "title": "Joy",
+      "lines": [
+        "/joy"
+      ]
+    },
+    {
+      "title": "Laugh",
+      "lines": [
+        "/laugh"
+      ]
+    },
+    {
+      "title": "Cheer",
+      "lines": [
+        "/cheer"
+      ]
+    },
+    {
+      "title": "Wave",
+      "lines": [
+        "/wave"
+      ]
+    },
+    {
+      "title": "Bow",
+      "lines": [
+        "/bow"
+      ]
+    },
+    {
+      "title": "Clap",
+      "lines": [
+        "/clap"
+      ]
+    },
+    {
+      "title": "Dance",
+      "lines": [
+        "/dance1"
+      ]
+    },
+    {
+      "title": "Sit",
+      "lines": [
+        "/sit"
+      ]
+    },
+    {
+      "title": "Battle",
+      "lines": [
+        "/target <bt>"
+      ]
+    }
+  ],
+  "alt": [
+    {
+      "title": "Travel",
+      "lines": [
+        "/macro set 8"
+      ]
+    },
+    {
+      "title": "Leader",
+      "lines": [
+        "/pcmd leader <stpt>"
+      ]
+    },
+    {
+      "title": "Invite",
+      "lines": [
+        "/pcmd add <t>"
+      ]
+    },
+    {
+      "title": "Tell sec",
+      "lines": [
+        "/t <r> One sec, brb"
+      ]
+    },
+    {
+      "title": "LS hi",
+      "lines": [
+        "/l Hello all"
+      ]
+    },
+    {
+      "title": "LS gn",
+      "lines": [
+        "/l Good night all"
+      ]
+    },
+    {
+      "title": "Tell ty",
+      "lines": [
+        "/t <r> Thanks!"
+      ]
+    },
+    {
+      "title": "Leave",
+      "lines": [
+        "/pcmd leave"
+      ]
+    },
+    {
+      "title": "Recruit",
+      "lines": [
+        "/t <t> Want to join our party? Inviting you now"
+      ]
+    },
+    {
+      "title": "Assist",
+      "lines": [
+        "/assist <stpt>"
+      ]
+    }
+  ]
+}

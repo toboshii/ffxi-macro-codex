@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Emulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar" class="win">
+    <div id="where"></div>
+    <div id="vitals"></div>
+    <div id="chips"></div>
+    <div id="pad"></div>
+  </header>
+
+  <section id="target-win" class="win"></section>
+  <section id="inspector" class="win"></section>
+
+  <section id="nearby" class="win">
+    <h2>Nearby</h2>
+    <ol id="nearby-list" class="entities"></ol>
+  </section>
+
+  <section id="palette" class="win"></section>
+
+  <section id="chat" class="win"><div id="chat-lines"></div></section>
+
+  <section id="party" class="win">
+    <h2>Party</h2>
+    <ol id="party-list" class="entities"></ol>
+  </section>
+
+  <footer id="hints"></footer>
+</div>
+
+<div id="overlay" hidden><div id="overlay-box" class="win"></div></div>
+<script src="app.js"></script>
+</body>
+</html>

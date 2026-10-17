@@ -1,0 +1,938 @@
+{
+  "book": 6,
+  "name": "THF",
+  "sets": [
+    {
+      "set": 1,
+      "name": "Live combat",
+      "purpose": "Home page for THF 40 / WAR 20. A copy of Set 3 (/WAR). Alt 1 and Alt 4 stay empty: WAR 20 has no heal, defensive tool or second tool yet.",
+      "ctrl": [
+        {
+          "title": "Viper",
+          "lines": [
+            "/ws \"Viper Bite\" <t>"
+          ]
+        },
+        {
+          "title": "Gust",
+          "lines": [
+            "/ws \"Gust Slash\" <t>"
+          ]
+        },
+        {
+          "title": "SATA",
+          "lines": [
+            "/ja \"Sneak Attack\" <me> <wait 1>",
+            "/ja \"Trick Attack\" <me> <wait 1>",
+            "/ws \"Viper Bite\" <t>"
+          ]
+        },
+        {
+          "title": "SA",
+          "lines": [
+            "/ja \"Sneak Attack\" <me>"
+          ]
+        },
+        {
+          "title": "TA",
+          "lines": [
+            "/ja \"Trick Attack\" <me>"
+          ]
+        },
+        {
+          "title": "Steal",
+          "lines": [
+            "/ja \"Steal\" <t>"
+          ]
+        },
+        {
+          "title": "Pull",
+          "lines": [
+            "/ra <t>",
+            "/p Pulling <t>"
+          ]
+        },
+        {
+          "title": "Mug",
+          "lines": [
+            "/ja \"Mug\" <t>"
+          ]
+        },
+        {
+          "title": "PDodge",
+          "lines": [
+            "/ja \"Perfect Dodge\" <me>",
+            "/p Perfect Dodge up"
+          ]
+        },
+        {
+          "title": ">Set 2",
+          "lines": [
+            "/macro set 2"
+          ]
+        }
+      ],
+      "alt": [
+        null,
+        {
+          "title": "Berserk",
+          "lines": [
+            "/ja \"Berserk\" <me>"
+          ]
+        },
+        {
+          "title": "Provoke",
+          "lines": [
+            "/ja \"Provoke\" <t>"
+          ]
+        },
+        null,
+        {
+          "title": "TP",
+          "lines": [
+            "/equipset 31"
+          ]
+        },
+        {
+          "title": "DT",
+          "lines": [
+            "/equipset 34"
+          ]
+        },
+        {
+          "title": "Remedy",
+          "lines": [
+            "/item \"Remedy\" <me>"
+          ]
+        },
+        {
+          "title": "TH",
+          "lines": [
+            "/equipset 33"
+          ]
+        },
+        {
+          "title": "TP call",
+          "lines": [
+            "/p TP <tp>, Viper Bite ready on <t>"
+          ]
+        },
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    },
+    {
+      "set": 2,
+      "name": "Thief extras",
+      "purpose": "Alternate weapon skills and situational openers. Cyclone is AoE: it wakes slept or bound mobs nearby.",
+      "ctrl": [
+        {
+          "title": "Cyclone",
+          "lines": [
+            "/ws \"Cyclone\" <t>"
+          ]
+        },
+        {
+          "title": "Shadow",
+          "lines": [
+            "/ws \"Shadowstitch\" <t>"
+          ]
+        },
+        {
+          "title": "Wasp",
+          "lines": [
+            "/ws \"Wasp Sting\" <t>"
+          ]
+        },
+        {
+          "title": "SA+WS",
+          "lines": [
+            "/ja \"Sneak Attack\" <me> <wait 1>",
+            "/ws \"Viper Bite\" <t>"
+          ]
+        },
+        {
+          "title": "TA+WS",
+          "lines": [
+            "/ja \"Trick Attack\" <me> <wait 1>",
+            "/ws \"Viper Bite\" <t>"
+          ]
+        },
+        {
+          "title": "StealMug",
+          "lines": [
+            "/ja \"Steal\" <t> <wait 2>",
+            "/ja \"Mug\" <t>"
+          ]
+        },
+        {
+          "title": "Ranged",
+          "lines": [
+            "/ra <t>"
+          ]
+        },
+        {
+          "title": "Flee",
+          "lines": [
+            "/ja \"Flee\" <me>"
+          ]
+        },
+        null,
+        {
+          "title": ">Set 1",
+          "lines": [
+            "/macro set 1"
+          ]
+        }
+      ],
+      "alt": [
+        {
+          "title": "Antidote",
+          "lines": [
+            "/item \"Antidote\" <me>"
+          ]
+        },
+        {
+          "title": "EyeDrops",
+          "lines": [
+            "/item \"Eye Drops\" <me>"
+          ]
+        },
+        {
+          "title": "Echo",
+          "lines": [
+            "/item \"Echo Drops\" <me>"
+          ]
+        },
+        {
+          "title": "HolyH2O",
+          "lines": [
+            "/item \"Holy Water\" <me>"
+          ]
+        },
+        {
+          "title": "WS set",
+          "lines": [
+            "/equipset 32"
+          ]
+        },
+        {
+          "title": "DT",
+          "lines": [
+            "/equipset 34"
+          ]
+        },
+        null,
+        null,
+        {
+          "title": "TA call",
+          "lines": [
+            "/p Trick Attack: stay in front, <stpt>"
+          ]
+        },
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    },
+    {
+      "set": 3,
+      "name": "Library /WAR",
+      "purpose": "Full combat page for /WAR 20. Copy onto Set 1 when subbing Warrior.",
+      "ctrl": [
+        {
+          "title": "Viper",
+          "lines": [
+            "/ws \"Viper Bite\" <t>"
+          ]
+        },
+        {
+          "title": "Gust",
+          "lines": [
+            "/ws \"Gust Slash\" <t>"
+          ]
+        },
+        {
+          "title": "SATA",
+          "lines": [
+            "/ja \"Sneak Attack\" <me> <wait 1>",
+            "/ja \"Trick Attack\" <me> <wait 1>",
+            "/ws \"Viper Bite\" <t>"
+          ]
+        },
+        {
+          "title": "SA",
+          "lines": [
+            "/ja \"Sneak Attack\" <me>"
+          ]
+        },
+        {
+          "title": "TA",
+          "lines": [
+            "/ja \"Trick Attack\" <me>"
+          ]
+        },
+        {
+          "title": "Steal",
+          "lines": [
+            "/ja \"Steal\" <t>"
+          ]
+        },
+        {
+          "title": "Pull",
+          "lines": [
+            "/ra <t>",
+            "/p Pulling <t>"
+          ]
+        },
+        {
+          "title": "Mug",
+          "lines": [
+            "/ja \"Mug\" <t>"
+          ]
+        },
+        {
+          "title": "PDodge",
+          "lines": [
+            "/ja \"Perfect Dodge\" <me>",
+            "/p Perfect Dodge up"
+          ]
+        },
+        {
+          "title": ">Set 2",
+          "lines": [
+            "/macro set 2"
+          ]
+        }
+      ],
+      "alt": [
+        null,
+        {
+          "title": "Berserk",
+          "lines": [
+            "/ja \"Berserk\" <me>"
+          ]
+        },
+        {
+          "title": "Provoke",
+          "lines": [
+            "/ja \"Provoke\" <t>"
+          ]
+        },
+        null,
+        {
+          "title": "TP",
+          "lines": [
+            "/equipset 31"
+          ]
+        },
+        {
+          "title": "DT",
+          "lines": [
+            "/equipset 34"
+          ]
+        },
+        {
+          "title": "Remedy",
+          "lines": [
+            "/item \"Remedy\" <me>"
+          ]
+        },
+        {
+          "title": "TH",
+          "lines": [
+            "/equipset 33"
+          ]
+        },
+        {
+          "title": "TP call",
+          "lines": [
+            "/p TP <tp>, Viper Bite ready on <t>"
+          ]
+        },
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    },
+    {
+      "set": 4,
+      "name": "Library (spare)",
+      "purpose": "Spare sub-job page. Alt 1-4 stay empty until you level another sub; fill them, then copy onto Set 1.",
+      "ctrl": [
+        {
+          "title": "Viper",
+          "lines": [
+            "/ws \"Viper Bite\" <t>"
+          ]
+        },
+        {
+          "title": "Gust",
+          "lines": [
+            "/ws \"Gust Slash\" <t>"
+          ]
+        },
+        {
+          "title": "SATA",
+          "lines": [
+            "/ja \"Sneak Attack\" <me> <wait 1>",
+            "/ja \"Trick Attack\" <me> <wait 1>",
+            "/ws \"Viper Bite\" <t>"
+          ]
+        },
+        {
+          "title": "SA",
+          "lines": [
+            "/ja \"Sneak Attack\" <me>"
+          ]
+        },
+        {
+          "title": "TA",
+          "lines": [
+            "/ja \"Trick Attack\" <me>"
+          ]
+        },
+        {
+          "title": "Steal",
+          "lines": [
+            "/ja \"Steal\" <t>"
+          ]
+        },
+        {
+          "title": "Pull",
+          "lines": [
+            "/ra <t>",
+            "/p Pulling <t>"
+          ]
+        },
+        {
+          "title": "Mug",
+          "lines": [
+            "/ja \"Mug\" <t>"
+          ]
+        },
+        {
+          "title": "PDodge",
+          "lines": [
+            "/ja \"Perfect Dodge\" <me>",
+            "/p Perfect Dodge up"
+          ]
+        },
+        {
+          "title": ">Set 2",
+          "lines": [
+            "/macro set 2"
+          ]
+        }
+      ],
+      "alt": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "title": "TP",
+          "lines": [
+            "/equipset 31"
+          ]
+        },
+        {
+          "title": "DT",
+          "lines": [
+            "/equipset 34"
+          ]
+        },
+        {
+          "title": "Remedy",
+          "lines": [
+            "/item \"Remedy\" <me>"
+          ]
+        },
+        {
+          "title": "TH",
+          "lines": [
+            "/equipset 33"
+          ]
+        },
+        {
+          "title": "TP call",
+          "lines": [
+            "/p TP <tp>, Viper Bite ready on <t>"
+          ]
+        },
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    },
+    {
+      "set": 5,
+      "name": "Library (spare)",
+      "purpose": "Spare sub-job page. Alt 1-4 stay empty until you level another sub; fill them, then copy onto Set 1.",
+      "ctrl": [
+        {
+          "title": "Viper",
+          "lines": [
+            "/ws \"Viper Bite\" <t>"
+          ]
+        },
+        {
+          "title": "Gust",
+          "lines": [
+            "/ws \"Gust Slash\" <t>"
+          ]
+        },
+        {
+          "title": "SATA",
+          "lines": [
+            "/ja \"Sneak Attack\" <me> <wait 1>",
+            "/ja \"Trick Attack\" <me> <wait 1>",
+            "/ws \"Viper Bite\" <t>"
+          ]
+        },
+        {
+          "title": "SA",
+          "lines": [
+            "/ja \"Sneak Attack\" <me>"
+          ]
+        },
+        {
+          "title": "TA",
+          "lines": [
+            "/ja \"Trick Attack\" <me>"
+          ]
+        },
+        {
+          "title": "Steal",
+          "lines": [
+            "/ja \"Steal\" <t>"
+          ]
+        },
+        {
+          "title": "Pull",
+          "lines": [
+            "/ra <t>",
+            "/p Pulling <t>"
+          ]
+        },
+        {
+          "title": "Mug",
+          "lines": [
+            "/ja \"Mug\" <t>"
+          ]
+        },
+        {
+          "title": "PDodge",
+          "lines": [
+            "/ja \"Perfect Dodge\" <me>",
+            "/p Perfect Dodge up"
+          ]
+        },
+        {
+          "title": ">Set 2",
+          "lines": [
+            "/macro set 2"
+          ]
+        }
+      ],
+      "alt": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "title": "TP",
+          "lines": [
+            "/equipset 31"
+          ]
+        },
+        {
+          "title": "DT",
+          "lines": [
+            "/equipset 34"
+          ]
+        },
+        {
+          "title": "Remedy",
+          "lines": [
+            "/item \"Remedy\" <me>"
+          ]
+        },
+        {
+          "title": "TH",
+          "lines": [
+            "/equipset 33"
+          ]
+        },
+        {
+          "title": "TP call",
+          "lines": [
+            "/p TP <tp>, Viper Bite ready on <t>"
+          ]
+        },
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    },
+    {
+      "set": 6,
+      "name": "Gear",
+      "purpose": "Ctrl holds Thief's equipsets 31-34; Alt holds shared equipsets 1-5.",
+      "ctrl": [
+        {
+          "title": "TP",
+          "lines": [
+            "/equipset 31"
+          ]
+        },
+        {
+          "title": "WS",
+          "lines": [
+            "/equipset 32"
+          ]
+        },
+        {
+          "title": "TH",
+          "lines": [
+            "/equipset 33"
+          ]
+        },
+        {
+          "title": "DT/Eva",
+          "lines": [
+            "/equipset 34"
+          ]
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "title": ">Set 1",
+          "lines": [
+            "/macro set 1"
+          ]
+        }
+      ],
+      "alt": [
+        {
+          "title": "Idle",
+          "lines": [
+            "/equipset 1"
+          ]
+        },
+        {
+          "title": "Move",
+          "lines": [
+            "/equipset 2"
+          ]
+        },
+        {
+          "title": "Fish",
+          "lines": [
+            "/equipset 3"
+          ]
+        },
+        {
+          "title": "Craft",
+          "lines": [
+            "/equipset 4"
+          ]
+        },
+        {
+          "title": "Dig",
+          "lines": [
+            "/equipset 5"
+          ]
+        },
+        null,
+        null,
+        null,
+        null,
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    },
+    {
+      "set": 7,
+      "name": "Pull & camp",
+      "purpose": "Leveling-party pulling: pull, target and party callouts. TH tag still works when you want drops.",
+      "ctrl": [
+        {
+          "title": "Pull",
+          "lines": [
+            "/ra <t>",
+            "/p Pulling <t> <call14>"
+          ]
+        },
+        {
+          "title": "ProvPull",
+          "lines": [
+            "/ja \"Provoke\" <t>",
+            "/p Pulling <t> <call14>"
+          ]
+        },
+        {
+          "title": "Check",
+          "lines": [
+            "/check <t>"
+          ]
+        },
+        {
+          "title": "Assist",
+          "lines": [
+            "/assist <stpt>"
+          ]
+        },
+        {
+          "title": "Battle",
+          "lines": [
+            "/target <bt>"
+          ]
+        },
+        {
+          "title": "Lock",
+          "lines": [
+            "/lockon"
+          ]
+        },
+        {
+          "title": "TH tag",
+          "lines": [
+            "/equipset 33 <wait 1>",
+            "/ra <t> <wait 4>",
+            "/equipset 31"
+          ]
+        },
+        null,
+        null,
+        {
+          "title": ">Set 1",
+          "lines": [
+            "/macro set 1"
+          ]
+        }
+      ],
+      "alt": [
+        {
+          "title": "Inc",
+          "lines": [
+            "/p Incoming <t> <call14>"
+          ]
+        },
+        {
+          "title": "Link!",
+          "lines": [
+            "/p Link! Two incoming <call14>"
+          ]
+        },
+        {
+          "title": "Hold",
+          "lines": [
+            "/p Please sleep or hold <t>"
+          ]
+        },
+        {
+          "title": "Runner",
+          "lines": [
+            "/p <t> is running, bind or sleep it"
+          ]
+        },
+        {
+          "title": "MP?",
+          "lines": [
+            "/p MP check, ok to pull?"
+          ]
+        },
+        {
+          "title": "Camp",
+          "lines": [
+            "/p Back at camp, ready for next"
+          ]
+        },
+        null,
+        null,
+        null,
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    },
+    {
+      "set": 8,
+      "name": "Travel & items",
+      "purpose": "Teleport rings need ~10 s after equipping before use, hence <wait 11>. Sneak/Invisible come from oils and powders on THF/WAR.",
+      "ctrl": [
+        {
+          "title": "Warp",
+          "lines": [
+            "/equip ring1 \"Warp Ring\" <wait 11>",
+            "/item \"Warp Ring\" <me>"
+          ]
+        },
+        {
+          "title": "Holla",
+          "lines": [
+            "/equip ring1 \"Dim. Ring (Holla)\" <wait 11>",
+            "/item \"Dim. Ring (Holla)\" <me>"
+          ]
+        },
+        {
+          "title": "Oil",
+          "lines": [
+            "/item \"Silent Oil\" <me>"
+          ]
+        },
+        {
+          "title": "Powder",
+          "lines": [
+            "/item \"Prism Powder\" <me>"
+          ]
+        },
+        {
+          "title": "Oil+Pwdr",
+          "lines": [
+            "/item \"Silent Oil\" <me> <wait 2>",
+            "/item \"Prism Powder\" <me>"
+          ]
+        },
+        {
+          "title": "Mount",
+          "lines": [
+            "/mount Chocobo"
+          ]
+        },
+        {
+          "title": "Dismnt",
+          "lines": [
+            "/dismount"
+          ]
+        },
+        {
+          "title": "InstWrp",
+          "lines": [
+            "/item \"Instant Warp\" <me>"
+          ]
+        },
+        {
+          "title": "Flee",
+          "lines": [
+            "/ja \"Flee\" <me>"
+          ]
+        },
+        {
+          "title": ">Set 1",
+          "lines": [
+            "/macro set 1"
+          ]
+        }
+      ],
+      "alt": [
+        {
+          "title": "Remedy",
+          "lines": [
+            "/item \"Remedy\" <me>"
+          ]
+        },
+        {
+          "title": "HolyH2O",
+          "lines": [
+            "/item \"Holy Water\" <me>"
+          ]
+        },
+        {
+          "title": "Panacea",
+          "lines": [
+            "/item \"Panacea\" <me>"
+          ]
+        },
+        {
+          "title": "Food",
+          "lines": [
+            "/item \"Squid Sushi\" <me>"
+          ]
+        },
+        {
+          "title": "Move",
+          "lines": [
+            "/equipset 2"
+          ]
+        },
+        null,
+        null,
+        null,
+        null,
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    },
+    {
+      "set": 9,
+      "name": "Content",
+      "purpose": "Intentionally empty except navigation. Filled per content (Odyssey, Dynamis, Ambuscade...).",
+      "ctrl": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "title": ">Set 1",
+          "lines": [
+            "/macro set 1"
+          ]
+        }
+      ],
+      "alt": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "set": 10,
+  "name": "Common",
+  "purpose": "Identical in every book. Quick chat and emotes on Ctrl, jumps to the shared books (Hub, Party, Emotes, Chat) on Alt.",
+  "ctrl": [
+    {
+      "title": "brb",
+      "lines": [
+        "/p brb"
+      ]
+    },
+    {
+      "title": "back",
+      "lines": [
+        "/p back"
+      ]
+    },
+    {
+      "title": "ty",
+      "lines": [
+        "/p ty!"
+      ]
+    },
+    {
+      "title": "Wave",
+      "lines": [
+        "/wave"
+      ]
+    },
+    {
+      "title": "Bow",
+      "lines": [
+        "/bow"
+      ]
+    },
+    {
+      "title": "Cheer",
+      "lines": [
+        "/cheer"
+      ]
+    },
+    {
+      "title": "Clap",
+      "lines": [
+        "/clap"
+      ]
+    },
+    {
+      "title": "Heal",
+      "lines": [
+        "/heal"
+      ]
+    },
+    {
+      "title": "Status",
+      "lines": [
+        "/p HP <hpp>% TP <tp>"
+      ]
+    },
+    {
+      "title": "Hub",
+      "lines": [
+        "/macro book 23",
+        "/macro set 1"
+      ]
+    }
+  ],
+  "alt": [
+    {
+      "title": "LS hi",
+      "lines": [
+        "/l Hello all"
+      ]
+    },
+    {
+      "title": "LS gn",
+      "lines": [
+        "/l Good night all"
+      ]
+    },
+    {
+      "title": "Tell sec",
+      "lines": [
+        "/t <r> One sec, brb"
+      ]
+    },
+    {
+      "title": "Tell ty",
+      "lines": [
+        "/t <r> Thanks!"
+      ]
+    },
+    {
+      "title": "Dance",
+      "lines": [
+        "/dance1"
+      ]
+    },
+    {
+      "title": "Laugh",
+      "lines": [
+        "/laugh"
+      ]
+    },
+    {
+      "title": "Party",
+      "lines": [
+        "/macro book 24",
+        "/macro set 2"
+      ]
+    },
+    {
+      "title": "Emotes",
+      "lines": [
+        "/macro book 25",
+        "/macro set 1"
+      ]
+    },
+    {
+      "title": "Chat",
+      "lines": [
+        "/macro book 24",
+        "/macro set 1"
+      ]
+    },
+    {
+      "title": ">Set 1",
+      "lines": [
+        "/macro set 1"
+      ]
+    }
+  ]
+}

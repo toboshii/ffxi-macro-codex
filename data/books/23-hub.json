@@ -1,0 +1,251 @@
+{
+  "book": 23,
+  "name": "Hub",
+  "sets": [
+    {
+      "set": 1,
+      "name": "Job jump",
+      "purpose": "Each slot opens that job's book at Set 1. Ctrl 1-10 = books 1-10, Alt 1-9 = books 11-19, Alt 10 = Set 2.",
+      "ctrl": [
+        {
+          "title": "WAR",
+          "lines": [
+            "/macro book 1",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "MNK",
+          "lines": [
+            "/macro book 2",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "WHM",
+          "lines": [
+            "/macro book 3",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "BLM",
+          "lines": [
+            "/macro book 4",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "RDM",
+          "lines": [
+            "/macro book 5",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "THF",
+          "lines": [
+            "/macro book 6",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "PLD",
+          "lines": [
+            "/macro book 7",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "DRK",
+          "lines": [
+            "/macro book 8",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "BST",
+          "lines": [
+            "/macro book 9",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "BRD",
+          "lines": [
+            "/macro book 10",
+            "/macro set 1"
+          ]
+        }
+      ],
+      "alt": [
+        {
+          "title": "RNG",
+          "lines": [
+            "/macro book 11",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "SAM",
+          "lines": [
+            "/macro book 12",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "NIN",
+          "lines": [
+            "/macro book 13",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "DRG",
+          "lines": [
+            "/macro book 14",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "SMN",
+          "lines": [
+            "/macro book 15",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "BLU",
+          "lines": [
+            "/macro book 16",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "COR",
+          "lines": [
+            "/macro book 17",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "PUP",
+          "lines": [
+            "/macro book 18",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "DNC",
+          "lines": [
+            "/macro book 19",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": ">Set 2",
+          "lines": [
+            "/macro set 2"
+          ]
+        }
+      ]
+    },
+    {
+      "set": 2,
+      "name": "Job jump 2 + targeting",
+      "purpose": "Remaining jobs (books 20-22) on Ctrl, general targeting on Alt.",
+      "ctrl": [
+        {
+          "title": "SCH",
+          "lines": [
+            "/macro book 20",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "GEO",
+          "lines": [
+            "/macro book 21",
+            "/macro set 1"
+          ]
+        },
+        {
+          "title": "RUN",
+          "lines": [
+            "/macro book 22",
+            "/macro set 1"
+          ]
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "title": ">Set 1",
+          "lines": [
+            "/macro set 1"
+          ]
+        }
+      ],
+      "alt": [
+        {
+          "title": "Battle",
+          "lines": [
+            "/target <bt>"
+          ]
+        },
+        {
+          "title": "Assist",
+          "lines": [
+            "/assist <stpt>"
+          ]
+        },
+        {
+          "title": "Lock",
+          "lines": [
+            "/lockon"
+          ]
+        },
+        {
+          "title": "Check",
+          "lines": [
+            "/check <t>"
+          ]
+        },
+        {
+          "title": "Follow",
+          "lines": [
+            "/follow <stpc>"
+          ]
+        },
+        {
+          "title": "Attack",
+          "lines": [
+            "/attack <t>"
+          ]
+        },
+        {
+          "title": "AtkOff",
+          "lines": [
+            "/attackoff"
+          ]
+        },
+        {
+          "title": "Heal",
+          "lines": [
+            "/heal"
+          ]
+        },
+        null,
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    }
+  ]
+}

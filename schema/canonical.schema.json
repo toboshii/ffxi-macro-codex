@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ffxi-macros/canonical.schema.json",
+  "title": "Vana'diel Macro Codex canonical data (02 §1)",
+  "description": "Documentation and editor support. The build enforces these shapes (and V1-V13) itself in src/macrocodex/validate.py, so no schema library is needed.",
+  "oneOf": [
+    {"$ref": "#/$defs/book"},
+    {"$ref": "#/$defs/set"},
+    {"$ref": "#/$defs/plan"}
+  ],
+  "$defs": {
+    "macro": {
+      "type": "object",
+      "required": ["title", "lines"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 8, "pattern": "^[\\x20-\\x7e]+$"},
+        "lines": {
+          "type": "array", "minItems": 1, "maxItems": 6,
+          "items": {"type": "string", "maxLength": 60, "pattern": "^/[\\x20-\\x7e]*$"}
+        },
+        "placeholder": {"type": "string", "description": "Present only when the player must edit the macro before use (V13)."}
+      }
+    },
+    "slot": {"oneOf": [{"$ref": "#/$defs/macro"}, {"type": "null"}]},
+    "row": {"type": "array", "minItems": 10, "maxItems": 10, "items": {"$ref": "#/$defs/slot"}},
+    "set": {
+      "type": "object",
+      "required": ["set", "ctrl", "alt"],
+      "additionalProperties": false,
+      "properties": {
+        "set": {"type": "integer", "minimum": 1, "maximum": 10},
+        "name": {"type": "string", "description": "Documentation only; not written to the game."},
+        "purpose": {"type": "string", "description": "Documentation only; not written to the game."},
+        "ctrl": {"$ref": "#/$defs/row", "description": "ctrl[0] = Ctrl 1"},
+        "alt": {"$ref": "#/$defs/row", "description": "alt[0] = Alt 1"}
+      }
+    },
+    "book": {
+      "type": "object",
+      "required": ["book", "name", "sets"],
+      "additionalProperties": false,
+      "properties": {
+        "book": {"type": "integer", "minimum": 1, "maximum": 40, "description": "Canonical (40-book layout) number; the plan decides where it is written."},
+        "name": {"type": "string", "description": "Job code (THF, WAR, ...) or Hub / Chat / Emotes."},
+        "sets": {"type": "array", "items": {"$ref": "#/$defs/set"}, "description": "Only the managed sets. Set 10 is injected from common.json."}
+      }
+    },
+    "sectionRef": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1, "maximum": 40},
+        {
+          "type": "object", "required": ["book"], "additionalProperties": false,
+          "properties": {
+            "book": {"type": "integer", "minimum": 1, "maximum": 40},
+            "set": {"type": "integer", "minimum": 1, "maximum": 9, "default": 1, "description": "First set of the section inside a shared book (20-book layout)."}
+          }
+        }
+      ]
+    },
+    "plan": {
+      "type": "object",
+      "required": ["bookCount", "books", "jobMap", "jobBooks"],
+      "additionalProperties": false,
+      "properties": {
+        "bookCount": {"enum": [20, 40]},
+        "books": {
+          "type": "object", "required": ["hub", "chat", "emotes"], "additionalProperties": false,
+          "properties": {
+            "hub": {"$ref": "#/$defs/sectionRef"},
+            "chat": {"$ref": "#/$defs/sectionRef"},
+            "emotes": {"$ref": "#/$defs/sectionRef"}
+          }
+        },
+        "jobMap": {
+          "type": "object", "description": "Book map: where every job's book lives (null = job has no book). Drives Hub jumps.",
+          "additionalProperties": {"oneOf": [{"type": "integer", "minimum": 1, "maximum": 40}, {"type": "null"}]}
+        },
+        "jobBooks": {
+          "type": "object", "description": "Jobs with a data file in data/books/. Must agree with jobMap.",
+          "additionalProperties": {"type": "integer", "minimum": 1, "maximum": 40}
+        },
+        "equipsetsSupported": {"type": "boolean", "default": true},
+        "emitSkeletons": {"type": "boolean", "default": false},
+        "baseline": {"enum": ["blank", "export"], "default": "export", "description": "blank: unmanaged sets of emitted books are emptied. export: they are kept exactly as exported."}
+      }
+    }
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "book": 24,
+  "name": "Chat",
+  "sets": [
+    {
+      "set": 1,
+      "name": "Party & tells",
+      "purpose": "Party lines on Ctrl, linkshell and tells on Alt. Ctrl 10 goes to Set 2 (party management).",
+      "ctrl": [
+        {
+          "title": "Hi",
+          "lines": [
+            "/p Hi all, thanks for the invite"
+          ]
+        },
+        {
+          "title": "brb",
+          "lines": [
+            "/p brb"
+          ]
+        },
+        {
+          "title": "back",
+          "lines": [
+            "/p back"
+          ]
+        },
+        {
+          "title": "Ready",
+          "lines": [
+            "/p Ready <call14>"
+          ]
+        },
+        {
+          "title": "Pulling",
+          "lines": [
+            "/p Pulling <t>"
+          ]
+        },
+        {
+          "title": "Need hp",
+          "lines": [
+            "/p Could use a heal please"
+          ]
+        },
+        {
+          "title": "Moving",
+          "lines": [
+            "/p Moving, one sec"
+          ]
+        },
+        {
+          "title": "Thanks",
+          "lines": [
+            "/p Thanks for the party!"
+          ]
+        },
+        {
+          "title": "Status",
+          "lines": [
+            "/p HP <hpp>% TP <tp>"
+          ]
+        },
+        {
+          "title": ">Set 2",
+          "lines": [
+            "/macro set 2"
+          ]
+        }
+      ],
+      "alt": [
+        {
+          "title": "LS hi",
+          "lines": [
+            "/l Hello all"
+          ]
+        },
+        {
+          "title": "LS gn",
+          "lines": [
+            "/l Good night all"
+          ]
+        },
+        {
+          "title": "LS2 hi",
+          "lines": [
+            "/l2 Hello all"
+          ]
+        },
+        {
+          "title": "Tell sec",
+          "lines": [
+            "/t <r> One sec, brb"
+          ]
+        },
+        {
+          "title": "Tell ty",
+          "lines": [
+            "/t <r> Thanks!"
+          ]
+        },
+        {
+          "title": "Tell yes",
+          "lines": [
+            "/t <r> Sure, on my way"
+          ]
+        },
+        null,
+        null,
+        null,
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    },
+    {
+      "set": 2,
+      "name": "Party management",
+      "purpose": "Invite, kick, leader, alliance and party votes on Ctrl/Alt. Reached from Common Alt 7 (Party) in every book.",
+      "ctrl": [
+        {
+          "title": "Invite",
+          "lines": [
+            "/pcmd add <t>"
+          ]
+        },
+        {
+          "title": "Kick",
+          "lines": [
+            "/pcmd kick <stpt>"
+          ]
+        },
+        {
+          "title": "Leader",
+          "lines": [
+            "/pcmd leader <stpt>"
+          ]
+        },
+        {
+          "title": "Leave",
+          "lines": [
+            "/pcmd leave"
+          ]
+        },
+        {
+          "title": "Disband",
+          "lines": [
+            "/pcmd breakup"
+          ]
+        },
+        {
+          "title": "AllyAdd",
+          "lines": [
+            "/acmd add <t>"
+          ]
+        },
+        {
+          "title": "AllyLv",
+          "lines": [
+            "/acmd leave"
+          ]
+        },
+        {
+          "title": "Join",
+          "lines": [
+            "/join"
+          ]
+        },
+        {
+          "title": "Decline",
+          "lines": [
+            "/decline"
+          ]
+        },
+        {
+          "title": ">Set 1",
+          "lines": [
+            "/macro set 1"
+          ]
+        }
+      ],
+      "alt": [
+        {
+          "title": "Recruit",
+          "lines": [
+            "/t <t> Want to join our party? Inviting you now"
+          ]
+        },
+        {
+          "title": "Ready?",
+          "lines": [
+            "/p Everyone ready? <call14>"
+          ]
+        },
+        {
+          "title": "LeadTo",
+          "lines": [
+            "/p Passing leader to <stpt>"
+          ]
+        },
+        {
+          "title": "MoveCamp",
+          "lines": [
+            "/p Moving camp, follow me <call14>"
+          ]
+        },
+        {
+          "title": "Pos",
+          "lines": [
+            "/p I'm at <pos>"
+          ]
+        },
+        {
+          "title": "Keep?",
+          "lines": [
+            "/nominate party \"Keep going?\" \"Yes\" \"No\""
+          ]
+        },
+        {
+          "title": "Vote Y",
+          "lines": [
+            "/vote 1"
+          ]
+        },
+        {
+          "title": "Vote N",
+          "lines": [
+            "/vote 2"
+          ]
+        },
+        {
+          "title": "LastRun",
+          "lines": [
+            "/p Last fight for me, heading out after this"
+          ]
+        },
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    }
+  ]
+}

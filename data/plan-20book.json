@@ -1,0 +1,47 @@
+{
+  "bookCount": 20,
+  "books": {
+    "hub": {
+      "book": 19,
+      "set": 1
+    },
+    "chat": {
+      "book": 19,
+      "set": 3
+    },
+    "emotes": {
+      "book": 19,
+      "set": 5
+    }
+  },
+  "jobMap": {
+    "WAR": 1,
+    "MNK": 2,
+    "WHM": 3,
+    "BLM": 4,
+    "RDM": 5,
+    "THF": 6,
+    "PLD": 7,
+    "DRK": 8,
+    "BST": 9,
+    "BRD": 10,
+    "RNG": 11,
+    "SAM": 12,
+    "NIN": 13,
+    "DRG": 14,
+    "SMN": 15,
+    "BLU": 16,
+    "COR": 17,
+    "PUP": 18,
+    "DNC": 20,
+    "SCH": null,
+    "GEO": null,
+    "RUN": null
+  },
+  "jobBooks": {
+    "THF": 6
+  },
+  "equipsetsSupported": true,
+  "emitSkeletons": true,
+  "baseline": "blank"
+}

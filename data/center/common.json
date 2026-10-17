@@ -1,0 +1,129 @@
+{
+  "set": 10,
+  "name": "Common",
+  "purpose": "Identical in every book, one press up from Set 1. Party chat on Ctrl; resting, following and targeting tools plus leader callouts on Alt.",
+  "ctrl": [
+    {
+      "title": "Moving",
+      "lines": [
+        "/p Moving, one sec"
+      ]
+    },
+    {
+      "title": "Thanks",
+      "lines": [
+        "/p Thanks for the party!"
+      ]
+    },
+    {
+      "title": "Status",
+      "lines": [
+        "/p HP <hpp>% TP <tp>"
+      ]
+    },
+    {
+      "title": "Ready",
+      "lines": [
+        "/p Ready <call14>"
+      ]
+    },
+    {
+      "title": "ty",
+      "lines": [
+        "/p ty!"
+      ]
+    },
+    {
+      "title": "brb",
+      "lines": [
+        "/p brb"
+      ]
+    },
+    {
+      "title": "back",
+      "lines": [
+        "/p back"
+      ]
+    },
+    {
+      "title": "Need hp",
+      "lines": [
+        "/p Could use a heal please"
+      ]
+    },
+    {
+      "title": "Hi",
+      "lines": [
+        "/p Hi all, thanks for the invite"
+      ]
+    },
+    {
+      "title": "Battle",
+      "lines": [
+        "/target <bt>"
+      ]
+    }
+  ],
+  "alt": [
+    {
+      "title": "Travel",
+      "lines": [
+        "/macro set 8"
+      ]
+    },
+    {
+      "title": "LastRun",
+      "lines": [
+        "/p Last fight for me, heading out after this"
+      ]
+    },
+    {
+      "title": "Ready?",
+      "lines": [
+        "/p Everyone ready? <call14>"
+      ]
+    },
+    {
+      "title": "Lock",
+      "lines": [
+        "/lockon"
+      ]
+    },
+    {
+      "title": "Heal",
+      "lines": [
+        "/heal"
+      ]
+    },
+    {
+      "title": "Follow",
+      "lines": [
+        "/follow <stpc>"
+      ]
+    },
+    {
+      "title": "Check",
+      "lines": [
+        "/check <t>"
+      ]
+    },
+    {
+      "title": "MoveCamp",
+      "lines": [
+        "/p Moving camp, follow me <call14>"
+      ]
+    },
+    {
+      "title": "Pos",
+      "lines": [
+        "/p I'm at <pos>"
+      ]
+    },
+    {
+      "title": "Assist",
+      "lines": [
+        "/assist <stpt>"
+      ]
+    }
+  ]
+}

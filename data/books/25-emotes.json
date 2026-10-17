@@ -1,0 +1,135 @@
+{
+  "book": 25,
+  "name": "Emotes",
+  "sets": [
+    {
+      "set": 1,
+      "name": "Emotes",
+      "purpose": "Everyday emotes. Sets 2-9 free for more.",
+      "ctrl": [
+        {
+          "title": "Wave",
+          "lines": [
+            "/wave"
+          ]
+        },
+        {
+          "title": "Bow",
+          "lines": [
+            "/bow"
+          ]
+        },
+        {
+          "title": "Cheer",
+          "lines": [
+            "/cheer"
+          ]
+        },
+        {
+          "title": "Clap",
+          "lines": [
+            "/clap"
+          ]
+        },
+        {
+          "title": "Laugh",
+          "lines": [
+            "/laugh"
+          ]
+        },
+        {
+          "title": "Joy",
+          "lines": [
+            "/joy"
+          ]
+        },
+        {
+          "title": "Salute",
+          "lines": [
+            "/salute"
+          ]
+        },
+        {
+          "title": "Nod",
+          "lines": [
+            "/nod"
+          ]
+        },
+        {
+          "title": "Point",
+          "lines": [
+            "/point"
+          ]
+        },
+        {
+          "title": ">Set 2",
+          "lines": [
+            "/macro set 2"
+          ]
+        }
+      ],
+      "alt": [
+        {
+          "title": "Dance1",
+          "lines": [
+            "/dance1"
+          ]
+        },
+        {
+          "title": "Dance2",
+          "lines": [
+            "/dance2"
+          ]
+        },
+        {
+          "title": "Dance3",
+          "lines": [
+            "/dance3"
+          ]
+        },
+        {
+          "title": "Dance4",
+          "lines": [
+            "/dance4"
+          ]
+        },
+        {
+          "title": "Sit",
+          "lines": [
+            "/sit"
+          ]
+        },
+        {
+          "title": "Kneel",
+          "lines": [
+            "/kneel"
+          ]
+        },
+        {
+          "title": "Praise",
+          "lines": [
+            "/praise"
+          ]
+        },
+        {
+          "title": "Think",
+          "lines": [
+            "/think"
+          ]
+        },
+        {
+          "title": "Sigh",
+          "lines": [
+            "/sigh"
+          ]
+        },
+        {
+          "title": "Common",
+          "lines": [
+            "/macro set 10"
+          ]
+        }
+      ]
+    }
+  ]
+}
