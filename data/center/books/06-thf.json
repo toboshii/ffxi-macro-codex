@@ -33,9 +33,9 @@
           ]
         },
         {
-          "title": "Viper",
+          "title": "Shark",
           "lines": [
-            "/ws \"Viper Bite\" <t>"
+            "/ws \"Shark Bite\" <t>"
           ]
         },
         {
@@ -158,14 +158,14 @@
         {
           "title": "SA+WS",
           "lines": [
-            "/ja \"Sneak Attack\" <me> <wait 1>",
+            "/ja \"Sneak Attack\" <me> <wait 2>",
             "/ws \"Viper Bite\" <t>"
           ]
         },
         {
           "title": "TA+WS",
           "lines": [
-            "/ja \"Trick Attack\" <me> <wait 1>",
+            "/ja \"Trick Attack\" <me> <wait 2>",
             "/ws \"Viper Bite\" <t>"
           ]
         },
@@ -181,7 +181,12 @@
             "/ra <t>"
           ]
         },
-        null,
+        {
+          "title": "Hide",
+          "lines": [
+            "/ja \"Hide\" <me>"
+          ]
+        },
         {
           "title": "Battle",
           "lines": [
@@ -257,8 +262,23 @@
       "name": "Role tactics",
       "purpose": "Two presses down from Set 1. Pulling and Treasure Hunter tagging on Ctrl, camp callouts on Alt. Targeting tools (check, lock-on, follow) moved to Common; battle target and assist are on every page's slot 10.",
       "ctrl": [
-        null,
-        null,
+        {
+          "title": "Trust",
+          "lines": [
+            "/ma \"Valaineral\" <me> <wait 6>",
+            "/ma \"Semih Lafihna\" <me> <wait 6>",
+            "/ma \"Ayame\" <me> <wait 6>",
+            "/ma \"Joachim\" <me>",
+            "/ma \"Kupipi\" <me>",
+            "/ma \"Yoran-Oran (UC)\" <me>"
+          ]
+        },
+        {
+          "title": "UnTrust",
+          "lines": [
+            "/refa all"
+          ]
+        },
         null,
         {
           "title": "ProvPull",
@@ -350,8 +370,18 @@
       "name": "Content",
       "purpose": "Three presses down from Set 1. Empty except targeting and travel. Fill per event.",
       "ctrl": [
-        null,
-        null,
+        {
+          "title": "Cracker",
+          "lines": [
+            "/item \"Garlic Cracker\" <t>"
+          ]
+        },
+        {
+          "title": "Cookie",
+          "lines": [
+            "/item \"Acorn Cookie\" <t>"
+          ]
+        },
         null,
         null,
         null,
@@ -420,9 +450,9 @@
           ]
         },
         {
-          "title": "Viper",
+          "title": "Shark",
           "lines": [
-            "/ws \"Viper Bite\" <t>"
+            "/ws \"Shark Bite\" <t>"
           ]
         },
         {
@@ -543,9 +573,9 @@
           ]
         },
         {
-          "title": "Viper",
+          "title": "Shark",
           "lines": [
-            "/ws \"Viper Bite\" <t>"
+            "/ws \"Shark Bite\" <t>"
           ]
         },
         {
@@ -656,9 +686,9 @@
           ]
         },
         {
-          "title": "Viper",
+          "title": "Shark",
           "lines": [
-            "/ws \"Viper Bite\" <t>"
+            "/ws \"Shark Bite\" <t>"
           ]
         },
         {
@@ -765,7 +795,7 @@
         {
           "title": "Oil+Pwdr",
           "lines": [
-            "/item \"Silent Oil\" <me> <wait 2>",
+            "/item \"Silent Oil\" <me> <wait 6>",
             "/item \"Prism Powder\" <me>"
           ]
         },
@@ -779,7 +809,7 @@
         {
           "title": "Mount",
           "lines": [
-            "/mount Chocobo"
+            "/mount Raptor"
           ]
         },
         {

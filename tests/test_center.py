@@ -54,7 +54,8 @@ class CenterLayout(unittest.TestCase):
 
     def test_most_used_in_the_middle(self):
         s1 = self.out[6]["sets"][1]
-        self.assertEqual([s1["ctrl"][4]["title"], s1["ctrl"][5]["title"]], ["Viper", "SATA"])
+        self.assertTrue(s1["ctrl"][4]["lines"][0].startswith("/ws "))      # main weapon skill on Ctrl 5
+        self.assertEqual(s1["ctrl"][5]["title"], "SATA")
         self.assertEqual(s1["alt"][4]["title"], "Berserk")
 
     def test_skeleton_books(self):

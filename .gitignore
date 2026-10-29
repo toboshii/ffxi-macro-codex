@@ -3,3 +3,5 @@ __pycache__/
 # personal Macro Editor exports (character data); no longer used
 in/
 data/gamedata/
+# local snapshots of profiles
+backups/
