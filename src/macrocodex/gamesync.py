@@ -14,8 +14,7 @@ import shutil
 import time
 
 from . import atnames, gamefile
-from .layouts import get as get_layout
-from .load import CANONICAL_JOBS, CANONICAL_SECTIONS, LoadError, load
+from .load import CANONICAL_JOBS, LoadError, load
 from .transform import _map_set, apply_plan, unremap_macro
 
 BACKUP_DIR = "macrocodex-backups"
@@ -357,7 +356,7 @@ def _read(path):
 
 def _section_sizes(codex):
     return {b["kind"]: len(b["sets"]) - len(codex["shared"])
-            for b in codex["books"] if b["kind"] in CANONICAL_SECTIONS}
+            for b in codex["books"] if b["kind"] in codex["plan"]["sharedBooks"]}
 
 
 def _canonical_row(game_macros, expected, existing, context, plan, sizes):
@@ -451,7 +450,7 @@ def _pull_managed(result, doc, b, n, placed, g_slots, plan, sizes):
     target = next((s for s in parsed["sets"] if s["set"] == canon_set), None)
     if target is None:
         return
-    context = placed["_kind"] if placed["_kind"] in CANONICAL_SECTIONS else None
+    context = placed["_kind"] if placed["_kind"] in plan["sharedBooks"] else None
     expected = _slots_of(placed)
     ctrl, c1 = _canonical_row(g_slots[:10], expected[:10], target["ctrl"], context, plan, sizes)
     alt, c2 = _canonical_row(g_slots[10:], expected[10:], target["alt"], context, plan, sizes)
@@ -503,7 +502,7 @@ def _finish_new_books(result, plan):
 
 
 def _finish_shared(result, codex, plan, seen, shared, update_common, sizes):
-    layout = get_layout(plan["layout"])
+    layout = plan["layoutDef"]
     for n, per_book in sorted(seen.items()):
         label = plan["sharedSets"][n]
         # a shared file is plan-remapped before it goes into a book, so compare that form

@@ -21,7 +21,6 @@ _EQUIPSET = re.compile(r"^/equipset\b\s*(\S*)")
 _NUMBER = re.compile(r"^\d+$")
 
 ROWS = (("ctrl", "Ctrl"), ("alt", "Alt"))
-COMBAT_SETS = (1, 3, 4, 5)
 
 
 def _where(book, set_no, origin, row=None, idx=None, macro=None):
@@ -98,10 +97,6 @@ def check_macro(macro, plan, valid_books):
     return out
 
 
-def _nav_ok(macro, title, target):
-    return isinstance(macro, dict) and macro.get("title") == title and macro.get("lines") == [f"/macro set {target}"]
-
-
 def validate(out_books, common, plan, load_errors=(), shared=None):
     """Return (errors, warnings); both are lists of strings prefixed with the rule.
 
@@ -110,6 +105,7 @@ def validate(out_books, common, plan, load_errors=(), shared=None):
     """
     if shared is None:
         shared = {10: common}
+    layout = plan.get("layoutDef") or layouts.load_layout(plan.get("layout", "classic"))
     errors = [f"PLACE: {e}" for e in load_errors]
     warnings = []
     valid_books = {n for n in plan["jobMap"].values() if n is not None}
@@ -144,78 +140,44 @@ def validate(out_books, common, plan, load_errors=(), shared=None):
 
         if not is_job:
             continue
-        if plan.get("layout", "classic") == "center":
-            errors.extend(_center_job_rules(b, ob["sets"], shared))
-        else:
-            errors.extend(_classic_job_rules(b, ob["sets"]))
-    if plan.get("layout") == "center":
-        travel = shared[10]["alt"][0] if _rows_ok(shared[10]) else None
-        want = f"/macro set {layouts.Center.TRAVEL_SET}"
-        if not isinstance(travel, dict) or travel.get("lines") != [want]:
-            errors.append(f"V12: Common Alt 1 must be the Travel jump -> {want}")
+        errors.extend(_layout_rules(b, ob["sets"], shared, layout))
+    for chk in layout.shared_checks:
+        s = shared.get(chk["set"])
+        row, i = chk["slot"]
+        got = s[row][i] if isinstance(s, dict) and _rows_ok(s) else None
+        if not isinstance(got, dict) or got.get("lines") != chk["lines"]:
+            errors.append(f"V12: {chk['message']}")
     return errors, warnings
 
 
-def _classic_job_rules(b, sets):
-    """V11/V12 as written in 02 §4 (classic layout)."""
+def _layout_rules(b, sets, shared, layout):
+    """V11 (copies) and V12 (fixed slots) for one job book, from the layout file."""
     errors = []
-    # V11: combat pages share Ctrl 1-10 and Alt 5-10; Set 1 == Set 3.
-    combat = [n for n in COMBAT_SETS if n in sets and _rows_ok(sets[n])]
-    if combat:
-        ref = combat[0]
-        for n in combat[1:]:
-            for i in range(10):
-                if sets[n]["ctrl"][i] != sets[ref]["ctrl"][i]:
-                    errors.append(f"V11: book {b}: Set {n} Ctrl {i + 1} differs from Set {ref} Ctrl {i + 1}")
-            for i in range(4, 10):
-                if sets[n]["alt"][i] != sets[ref]["alt"][i]:
-                    errors.append(f"V11: book {b}: Set {n} Alt {i + 1} differs from Set {ref} Alt {i + 1}")
-    if 1 in sets and 3 in sets and _rows_ok(sets[1]) and _rows_ok(sets[3]):
-        for key, label in ROWS:
-            for i in range(10):
-                if sets[1][key][i] != sets[3][key][i]:
-                    errors.append(f"V11: book {b}: Set 1 {label} {i + 1} differs from Set 3 (Set 1 must be a copy of Set 3)")
-    # V12: slot 10 navigates (01 §3.5, 08 navigation table).
-    for n in range(1, 10):
-        if n not in sets or not _rows_ok(sets[n]):
+    # V11: a set copies another one, wholly or in some slots.
+    for rule in layout.copies:
+        ref = rule["of"]
+        if ref not in sets or not _rows_ok(sets[ref]):
             continue
-        want = (">Set 2", 2) if n in COMBAT_SETS else (">Set 1", 1)
-        if not _nav_ok(sets[n]["ctrl"][9], *want):
-            errors.append(f"V12: book {b} set {n}: Ctrl 10 must be '{want[0]}' -> /macro set {want[1]}")
-        if not _nav_ok(sets[n]["alt"][9], "Common", 10):
-            errors.append(f"V12: book {b} set {n}: Alt 10 must be 'Common' -> /macro set 10")
-    return errors
-
-
-def _center_job_rules(b, sets, shared):
-    """V11/V12 for the center layout (data/center/LAYOUT.md)."""
-    lay = layouts.get("center")
-    errors = []
-    # V11: library pages share everything but the sub-job slots (Alt 2-5); Set 1 == Set 5.
-    lib = [n for n in lay.LIBRARY if n in sets and _rows_ok(sets[n])]
-    ref = lay.LIBRARY_REF
-    if ref in lib:
-        for n in lib:
-            if n == ref:
+        why = f" ({rule['note']})" if rule["note"] else ""
+        for n in rule["sets"]:
+            if n not in sets or not _rows_ok(sets[n]):
                 continue
-            for key, label in ROWS:
-                for i in range(10):
-                    if key == "alt" and i in lay.SUB_ALT and n != 1:
-                        continue
-                    if sets[n][key][i] != sets[ref][key][i]:
-                        why = " (Set 1 must be a copy of Set 5)" if n == 1 else ""
-                        errors.append(f"V11: book {b}: Set {n} {label} {i + 1} differs from Set {ref} {label} {i + 1}{why}")
-    # V12: Ctrl 10 / Alt 10 target and Alt 1 travels (Home on the Travel set), on every set.
-    if not _rows_ok(shared[10]):
-        return errors
+            for key, i in rule["slots"]:
+                if sets[n][key][i] != sets[ref][key][i]:
+                    label = dict(ROWS)[key]
+                    errors.append(f"V11: book {b}: Set {n} {label} {i + 1} differs from Set {ref} {label} {i + 1}{why}")
+    # V12: slots every set must hold (navigation, targeting, travel ...).
     for n in sorted(sets):
         if not _rows_ok(sets[n]):
             continue
-        for (key, i), want in lay.fixed(n, shared).items():
-            if sets[n][key][i] != want:
+        for (key, i), want in layout.fixed_for(n, shared).items():
+            got = sets[n][key][i]
+            if not (isinstance(got, dict) and isinstance(want, dict)
+                    and got.get("title") == want.get("title") and got.get("lines") == want.get("lines")):
                 label = dict(ROWS)[key]
-                errors.append(f"V12: book {b} set {n}: {label} {i + 1} must be '{want['title']}' -> "
-                              f"{' / '.join(want['lines'])}")
+                title = want.get("title") if isinstance(want, dict) else want
+                lines = " / ".join(want.get("lines", [])) if isinstance(want, dict) else ""
+                errors.append(f"V12: book {b} set {n}: {label} {i + 1} must be '{title}' -> {lines}")
     return errors
 
 

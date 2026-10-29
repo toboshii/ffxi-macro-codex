@@ -342,19 +342,26 @@ def cmd_emulate(args):
 
 def _plan_args(p):
     p.add_argument("--plan", default=DEFAULT_PLAN)
-    p.add_argument("--layout", help="shortcut for --plan data/<layout>/plan.json, e.g. center "
-                                    "(classic = data/plan.json)")
+    p.add_argument("--profile", "--layout", dest="profile",
+                   help="shortcut for --plan data/<profile>/plan.json, e.g. center (default or classic = data/plan.json). "
+                        "--layout is the old name of this option")
+
+
+def profiles():
+    """Profile names: "default" (data/plan.json) and every data/<name>/ with a plan.json."""
+    found = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(ROOT, "data", "*", "plan.json")))
+    return ["default"] + found
 
 
 def _layout_plan(args):
-    """--layout NAME overrides --plan with that layout's 40-book plan."""
-    if not getattr(args, "layout", None):
+    """--profile NAME overrides --plan with that profile's 40-book plan."""
+    name = getattr(args, "profile", None)
+    if not name:
         return
-    args.plan = DEFAULT_PLAN if args.layout == "classic" else os.path.join(ROOT, "data", args.layout, "plan.json")
+    args.plan = DEFAULT_PLAN if name in ("default", "classic") else os.path.join(ROOT, "data", name, "plan.json")
     if not os.path.isfile(args.plan):
-        found = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(ROOT, "data", "*", "plan.json")))
-        raise SystemExit(f"error   no layout {args.layout!r}: {_rel(args.plan)} does not exist "
-                         f"(layouts: classic, {', '.join(found)})")
+        raise SystemExit(f"error   no profile {name!r}: {_rel(args.plan)} does not exist "
+                         f"(profiles: {', '.join(profiles())})")
 
 
 def main(argv=None):

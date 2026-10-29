@@ -18,7 +18,7 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .load import SECTION_TITLES, LoadError, load
+from .load import LoadError, load
 from .transform import apply_plan, resolved_shared
 from .validate import validate
 
@@ -39,7 +39,7 @@ def book_labels(plan):
         if n is not None:
             labels.setdefault(n, []).append(job)
     for key, sec in plan["sections"].items():
-        labels.setdefault(sec["book"], []).append(SECTION_TITLES[key])
+        labels.setdefault(sec["book"], []).append(plan["sharedBooks"][key]["title"])
     return {n: "+".join(names) for n, names in labels.items()}
 
 

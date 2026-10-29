@@ -1,4 +1,4 @@
-"""Read the plan and canonical data; inject Common into Set 10; add skeleton books.
+"""Read the plan, its layout and the canonical data; inject the shared sets; add skeleton books.
 
 Canonical data is always written against the 40-book layout in 01 §4. The
 plan says where things actually go; transform.py does that mapping.
@@ -10,9 +10,6 @@ import os
 
 from . import atnames, layouts
 
-SLOTS_PER_ROW = 10
-SETS_PER_BOOK = 10
-COMMON_SET = 10
 
 # 01 §4: the layout every canonical data file is written against.
 CANONICAL_JOBS = {
@@ -21,8 +18,6 @@ CANONICAL_JOBS = {
     "SMN": 15, "BLU": 16, "COR": 17, "PUP": 18, "DNC": 19, "SCH": 20,
     "GEO": 21, "RUN": 22,
 }
-CANONICAL_SECTIONS = {"hub": 23, "chat": 24, "emotes": 25}
-SECTION_TITLES = {"hub": "Hub", "chat": "Chat", "emotes": "Emotes"}
 
 
 class LoadError(Exception):
@@ -42,16 +37,18 @@ def _read_json(path):
 def load_plan(path):
     """Read and normalise a plan. Section entries become {"book": n, "set": s}."""
     raw = _read_json(path)
-    layout_name = raw.get("layout", "classic")
-    if layout_name not in layouts.LAYOUTS:
-        raise LoadError(f"{path}: unknown layout {layout_name!r} (known: {', '.join(layouts.LAYOUTS)})")
-    layout = layouts.get(layout_name)
+    try:
+        layout = layouts.load_layout(raw.get("layout", "classic"), os.path.dirname(os.path.abspath(path)))
+    except layouts.LayoutError as e:
+        raise LoadError(f"{path}: {e}")
     for key in ("bookCount", "jobMap", "jobBooks") + (("books",) if layout.sections else ()):
         if key not in raw:
             raise LoadError(f"{path}: missing '{key}'")
     plan = {
-        "layout": layout_name,
+        "layout": layout.name,
+        "layoutDef": layout,
         "sharedSets": {n: label for n, (_, label) in layout.shared.items()},
+        "sharedBooks": layout.shared_books,
         "path": os.path.abspath(path),
         "dataDir": os.path.dirname(os.path.abspath(path)),
         "bookCount": raw["bookCount"],
@@ -85,8 +82,9 @@ def load_plan(path):
 
     for key, sec in plan["sections"].items():
         check_book(f"books.{key}", sec["book"])
-        if not isinstance(sec["set"], int) or not 1 <= sec["set"] <= 9:
-            errors.append(f"books.{key}.set = {sec['set']!r} must be 1-9 (Set 10 is Common)")
+        if not isinstance(sec["set"], int) or not 1 <= sec["set"] <= 10 or sec["set"] in layout.shared:
+            shared = ", ".join(f"Set {n} is {label}" for n, (_, label) in sorted(layout.shared.items()))
+            errors.append(f"books.{key}.set = {sec['set']!r} must be 1-10 and not a shared set ({shared})")
     section_books = {s["book"] for s in plan["sections"].values()}
     seen = {}
     for job, n in plan["jobMap"].items():
@@ -120,35 +118,20 @@ def _index_books(books_dir):
     return found
 
 
-def _nav(title, target_set):
-    return {"title": title, "lines": [f"/macro set {target_set}"]}
-
-
-def skeleton_book(job):
-    """Navigation-only job book (README §Skeleton books): Sets 1-9 plus Common."""
-    sets = []
-    for n in range(1, 10):
-        ctrl = [None] * SLOTS_PER_ROW
-        alt = [None] * SLOTS_PER_ROW
-        ctrl[9] = _nav(">Set 2", 2) if n in (1, 3, 4, 5) else _nav(">Set 1", 1)
-        alt[9] = _nav("Common", 10)
-        sets.append({"set": n, "name": "Skeleton", "purpose": "Navigation only.", "ctrl": ctrl, "alt": alt})
-    return {"book": CANONICAL_JOBS[job], "name": job, "sets": sets}
-
-
 def load(plan_path):
     """Return {"plan", "common", "shared", "books"}; books carry canonical numbers and a kind.
 
     shared is {set number: set} for the sets the layout puts in every book
-    (classic: Common in 10; center: Social in 9 and Common in 10).
+    (classic: Common in 10; center: Social in 9 and Common in 10). common is Set 10, or None
+    when the layout shares no Set 10.
 
-    kind is "job", "skeleton" or a section key ("hub", "chat", "emotes").
+    kind is "job", "skeleton" or a shared-book key from the layout ("hub", "chat", "emotes").
     """
     plan = load_plan(plan_path)
     atnames.language = plan["atLanguage"]       # names in auto-translate tokens follow the plan
-    layout = layouts.get(plan["layout"])
+    layout = plan["layoutDef"]
     shared = {n: _read_json(os.path.join(plan["dataDir"], f)) for n, (f, _) in layout.shared.items()}
-    common = shared[COMMON_SET]
+    common = shared.get(10)
     available = _index_books(os.path.join(plan["dataDir"], "books"))
 
     books = []
@@ -157,7 +140,7 @@ def load(plan_path):
             raise LoadError(f"jobBooks lists {job} but data/books has no book named {job!r}")
         books.append(dict(available[job], kind="job"))
     for key in layout.sections:
-        name = SECTION_TITLES[key]
+        name = layout.shared_books[key]["title"]
         if name not in available:
             raise LoadError(f"data/books has no book named {name!r}")
         books.append(dict(available[name], kind=key))
@@ -168,7 +151,8 @@ def load(plan_path):
                 books.append(dict(skel, kind="skeleton", _file="(generated skeleton)"))
 
     for book in books:
-        expected = CANONICAL_SECTIONS.get(book["kind"]) or CANONICAL_JOBS.get(book["name"])
+        section = layout.shared_books.get(book["kind"])
+        expected = section["canon"] if section else CANONICAL_JOBS.get(book["name"])
         if book.get("book") != expected:
             raise LoadError(f"{book['_file']}: 'book' is {book.get('book')!r}; canonical data uses "
                             f"the 40-book layout, so {book['name']} must be book {expected}")

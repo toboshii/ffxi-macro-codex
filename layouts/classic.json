@@ -1,0 +1,23 @@
+{
+  "name": "classic",
+  "description": "The system in spec/ (01-08): shared Hub, Chat and Emotes books, Common in Set 10, slot 10 navigates.",
+  "sharedSets": [
+    {"set": 10, "file": "common.json", "label": "Common"}
+  ],
+  "sharedBooks": [
+    {"key": "hub", "book": 23, "title": "Hub"},
+    {"key": "chat", "book": 24, "title": "Chat"},
+    {"key": "emotes", "book": 25, "title": "Emotes"}
+  ],
+  "copies": [
+    {"sets": [3, 4, 5], "of": 1, "slots": ["Ctrl 1-10", "Alt 5-10"]},
+    {"sets": [1], "of": 3, "note": "Set 1 must be a copy of Set 3"}
+  ],
+  "fixed": [
+    {"sets": [1, 3, 4, 5], "slot": "Ctrl 10", "macro": {"title": ">Set 2", "lines": ["/macro set 2"]}},
+    {"sets": [2, 6, 7, 8, 9], "slot": "Ctrl 10", "macro": {"title": ">Set 1", "lines": ["/macro set 1"]}},
+    {"sets": "1-9", "slot": "Alt 10", "macro": {"title": "Common", "lines": ["/macro set 10"]}}
+  ],
+  "sharedChecks": [],
+  "skeleton": {"sets": "1-9", "name": "Skeleton", "purpose": "Navigation only."}
+}

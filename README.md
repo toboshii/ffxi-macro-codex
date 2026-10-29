@@ -16,8 +16,8 @@ Python 3 standard library only.
 python3 -m unittest discover -s tests
 ```
 
-`pull`, `push`, `validate` and `emulate` take `--plan` or `--layout center`
-(= `--plan data/center/plan.json`), and `--user-dir` can be replaced by
+`pull`, `push`, `validate` and `emulate` take `--plan` or `--profile center`
+(= `--plan data/center/plan.json`; `--layout` still works as the old name), and `--user-dir` can be replaced by
 `FFXI_USER_DIR`. `pull` and `push` take `--books` and `--dry-run`.
 
 ## Workflow: game -> JSON -> edit -> game
@@ -38,7 +38,7 @@ python3 -m unittest discover -s tests
 **Pulling with the wrong plan.** `pull` writes into the plan it is given, and the default is the classic one. If the
 game clearly holds a different plan (another plan matches it at 60%+ and beats this one by 25 points), `pull` says so
 and asks `Pull into data/plan.json anyway? [y/N]` before writing anything. It names the better plan
-(`pull --layout center`). `--yes` answers for you, `--dry-run` just warns, and without a terminal the answer is no.
+(`pull --profile center`). `--yes` answers for you, `--dry-run` just warns, and without a terminal the answer is no.
 
 Common (and Social in the center layout) are shared definitions. If you edit one in
 game, `pull` reports it, and `--update-common` takes it when every book got the same
@@ -66,17 +66,23 @@ bytes (a Japanese character costs 2, an auto-translate code 6).
 | `tools/render_spec.py` | Renders canonical sets as spec sections (table + JSON). Use it to keep `spec/` in sync when changing macros. |
 | `src/macrocodex/emulator.py`, `web/` | The macro emulator (below): local server plus browser UI. |
 | `data/center/` | Alternative "center" layout: its own plans, Common, Social and books. See `data/center/LAYOUT.md`. |
-| `src/macrocodex/layouts.py` | What differs per layout (shared sets, shared books, skeletons). The plan's `layout` picks one. |
+| `layouts/` | Layout files: the rules of each macro system (`classic.json`, `center.json`). See `LAYOUTS.md`. |
+| `src/macrocodex/layouts.py` | Reads and checks layout files. |
 | `GAMEFILES.md` | The game's macro file format, how the codex reads and writes it, and the text tokens. |
 
 ## Layouts
 
-A plan's `"layout"` picks the macro system. `classic` (the default, used
-when the key is absent) is the system in `spec/`. `center` is an alternative
-layout in `data/center/`: most used actions in the middle of each bar,
-targeting on slot 10, a Travel button, and no Hub/Chat/Emotes books. Its
-rules and rationale are in `data/center/LAYOUT.md`. A layout folder holds its
-own `plan*.json`, `common.json` (plus `social.json` for center) and `books/`.
+A **layout** is a rules file in `layouts/`: shared sets, shared books, which sets copy which,
+fixed slots and skeletons. A **profile** is a data folder (`data/`, `data/center/`, any
+`data/<name>/`) with its own `plan*.json`, shared set files and `books/`; its plan's `"layout"`
+names the rules it follows, so several profiles can share one layout. `classic` (the default)
+is the system in `spec/`. `center` puts the most used actions in the middle of each bar, with
+targeting on slot 10, a Travel button and no Hub/Chat/Emotes books (rationale in
+`data/center/LAYOUT.md`).
+
+To make a profile, copy one: `cp -r data/center data/solo`, edit its books, and use
+`--profile solo`. To make a new layout, write a file in `layouts/` (format in `LAYOUTS.md`); no
+code changes are needed.
 
 ## Plan flags
 

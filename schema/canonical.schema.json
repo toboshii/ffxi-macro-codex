@@ -60,17 +60,14 @@
     },
     "plan": {
       "type": "object",
-      "required": ["bookCount", "books", "jobMap", "jobBooks"],
+      "required": ["bookCount", "jobMap", "jobBooks"],
       "additionalProperties": false,
       "properties": {
+        "layout": {"type": "string", "default": "classic", "description": "A layout name (layouts/<name>.json) or a path ending in .json relative to this plan. See LAYOUTS.md."},
         "bookCount": {"enum": [20, 40]},
         "books": {
-          "type": "object", "required": ["hub", "chat", "emotes"], "additionalProperties": false,
-          "properties": {
-            "hub": {"$ref": "#/$defs/sectionRef"},
-            "chat": {"$ref": "#/$defs/sectionRef"},
-            "emotes": {"$ref": "#/$defs/sectionRef"}
-          }
+          "type": "object", "description": "Where each of the layout's sharedBooks goes, by key (classic: hub, chat, emotes). Needed only when the layout has shared books.",
+          "additionalProperties": {"$ref": "#/$defs/sectionRef"}
         },
         "jobMap": {
           "type": "object", "description": "Book map: where every job's book lives (null = job has no book). Drives Hub jumps.",

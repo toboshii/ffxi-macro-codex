@@ -7,7 +7,7 @@ import copy
 import math
 import re
 
-from .load import CANONICAL_JOBS, CANONICAL_SECTIONS, COMMON_SET
+from .load import CANONICAL_JOBS
 
 _BARE_WAIT = re.compile(r"^/wait\s+(\d+(?:\.\d+)?)\s*$", re.I)
 _TRAILING_WAIT = re.compile(r"\s*<wait\s+(\d+)>$")
@@ -96,14 +96,14 @@ def _canonical_target(n, plan):
     for job, canon in CANONICAL_JOBS.items():
         if canon == n:
             return "job", job, plan["jobMap"].get(job)
-    for key, canon in CANONICAL_SECTIONS.items():
-        if canon == n and key in plan["sections"]:
+    for key, info in plan["sharedBooks"].items():
+        if info["canon"] == n and key in plan["sections"]:
             return "section", key, plan["sections"][key]["book"]
     return None
 
 
 def _shift_set(s, section, plan):
-    if section is None or s == COMMON_SET:
+    if section is None or s in plan["sharedSets"]:      # a shared set (Common) is the same set everywhere
         return s
     return s + plan["sections"][section]["set"] - 1
 
@@ -177,7 +177,7 @@ def unremap_macro(macro, context, plan, section_sizes):
         m = _MACRO_SET.match(line)
         if m:
             s = int(m.group(1))
-            if section is not None and s != COMMON_SET:
+            if section is not None and s not in plan["sharedSets"]:
                 s = s - plan["sections"][section]["set"] + 1
             lines.append(f"/macro set {s}{m.group(2)}")
             continue
@@ -200,10 +200,10 @@ def _game_target(game, game_set, plan, section_sizes):
     here = [(key, sec) for key, sec in plan["sections"].items() if sec["book"] == game]
     for key, sec in here:
         if game_set is not None and sec["set"] <= game_set < sec["set"] + section_sizes.get(key, 1):
-            return "section", key, CANONICAL_SECTIONS[key]
+            return "section", key, plan["sharedBooks"][key]["canon"]
     if here and game_set is None:
         key = here[0][0]
-        return "section", key, CANONICAL_SECTIONS[key]
+        return "section", key, plan["sharedBooks"][key]["canon"]
     return None
 
 
@@ -243,7 +243,7 @@ def apply_plan(codex):
     out, errors = {}, []
     for book in codex["books"]:
         kind = book["kind"]
-        if kind in CANONICAL_SECTIONS:
+        if kind in plan["sharedBooks"]:
             dest = plan["sections"][kind]["book"]
         else:
             dest = plan["jobMap"][book["name"]]
@@ -253,7 +253,7 @@ def apply_plan(codex):
         for s in book["sets"]:
             n = s.get("set")
             is_common = n in plan["sharedSets"]  # Common, and Social in the center layout
-            context = kind if kind in CANONICAL_SECTIONS and not is_common else None
+            context = kind if kind in plan["sharedBooks"] and not is_common else None
             target = n if is_common or context is None else _shift_set(n, context, plan)
             if not isinstance(target, int) or not 1 <= target <= 10:
                 errors.append(f"book {dest} ({book['name']}): set {n} lands on set {target}, outside 1-10")

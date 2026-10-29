@@ -4,12 +4,13 @@ An alternative to the layout in `spec/`, which stays the default and is not
 changed by anything here. Pick this one with:
 
 ```
-./macros.py validate --layout center
-./macros.py push     --layout center            # or --plan data/center/plan-20book.json
-./macros.py emulate  --layout center            # or Options > Layout / plan in the emulator
+./macros.py validate --profile center
+./macros.py push     --profile center           # or --plan data/center/plan-20book.json
+./macros.py emulate  --profile center           # or Options > Layout / plan in the emulator
 ```
 
-The JSON files in this folder are the source of truth. Line rules, equipset
+The JSON files in this folder are the source of truth for the macros; the rules below are
+`layouts/center.json` (format in `LAYOUTS.md`), which other profiles can use too. Line rules, equipset
 numbering, wait rules and the game file format are the same as in `spec/`.
 
 ## What it assumes about the controller
@@ -77,7 +78,7 @@ equal Set 5 (rule V11 below).
 
 ## Validation
 
-V1-V9 and V13 are unchanged. The layout-specific rules are:
+V1-V9 and V13 are unchanged. The layout-specific rules, as written in `layouts/center.json`:
 
 | # | Rule |
 |---|---|
