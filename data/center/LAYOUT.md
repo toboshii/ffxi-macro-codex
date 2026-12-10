@@ -29,10 +29,11 @@ numbering, wait rules and the game file format are the same as in `spec/`.
    slot 5, 6, 4, 7, 3, 8, 2, 9, 1. The cursor spends its time near the middle,
    so common actions are 0 to 2 presses away and nothing is more than 4 or 5
    away.
-2. **The edges are fixed utility.** Ctrl 10 is *Battle* (`/target <bt>`) and
-   Alt 10 is *Assist* (`/assist <stpt>`) on every page. Alt 1 is *Travel*
-   (`/macro set 8`) on every page, and *Home* (`/macro set 1`) on the Travel
-   page. With wrapping, Alt 1 and Alt 10 sit next to each other.
+2. **The edges are utility.** Ctrl 10 is *Battle* (`/target <bt>`) on every page.
+   Alt 1 is *Travel* (`/macro set 8`) on every page, and *Home* (`/macro set 1`)
+   on the Travel page. Alt 10 is an edge-of-page utility that fits each page
+   (gear on combat pages, a callout on Role tactics, *Assist* in Common). With
+   wrapping, Alt 1 and Alt 10 sit next to each other.
 3. **No navigation slots.** The d-pad already changes set in one press per set,
    so `>Set 2` / `Common` slots are gone. Sets are ordered so the busy ones
    are closest to Set 1 going both ways (up from 1 reaches 10, then 9).
@@ -44,14 +45,14 @@ numbering, wait rules and the game file format are the same as in `spec/`.
 
 | Set | Name | Presses from Set 1 | Notes |
 |---|---|---|---|
-| 1 | Live combat | 0 | Copy of the library set in use (ships as Set 5). |
+| 1 | Live combat | 0 | Copy of the library set in use (THF ships with /DNC, Set 6). |
 | 2 | Job extras | 1 (down) | Combos, alternate weapon skills, medicine. |
 | 10 | Common | 1 (up) | Shared. Party chat, rest, follow, check, leader callouts. |
 | 3 | Role tactics | 2 | Pulling, TH tagging, camp callouts. |
 | 9 | Social | 2 | Shared. Emotes, linkshell, tells, party management. |
-| 4 | Content | 3 | Empty; fill per event. |
+| 4 | Content | 3 | Per event; THF keeps Trust / UnTrust here. |
 | 8 | Travel & gear | 3, or Alt 1 from any page | Warps, sneak/invis, mount, utility gear, items. |
-| 5, 6, 7 | Library A, B, C | 4-5 | Sub-job pages, only visited to *Copy Macro Set* onto Set 1. |
+| 5, 6, 7 | Library A, B, C | 4-5 | Sub-job pages (THF: /WAR, /DNC, spare), only visited to *Copy Macro Set* onto Set 1. |
 
 The old Gear set is merged into Travel & gear. The combat gear sets (TP, DT,
 special, WS) are already on Sets 1-2. Idle, Move, Fish, Craft and Dig moved to
@@ -70,11 +71,12 @@ Travel.
 | 2 | Core job ability | Sub job: tool |
 | 9 | Utility job ability | Status remedy item |
 | 1 | SP ability / emergency | **Travel** |
-| 10 | **Battle** target | **Assist** |
+| 10 | **Battle** target | Utility for the page (THF: WS gear) |
 
 Rows are listed in rank order. The sub-job slots are Alt 2-5, one contiguous
 block next to the center. Only they differ between Sets 5, 6 and 7. Set 1 must
-equal Set 5 (rule V11 below).
+equal one of them: whichever sub job is in use (rule V11 below). To switch sub
+job in game, *Copy Macro Set* that library onto Set 1.
 
 ## Validation
 
@@ -83,8 +85,8 @@ V1-V9 and V13 are unchanged. The layout-specific rules, as written in `layouts/c
 | # | Rule |
 |---|---|
 | V10 | Set 9 is exactly `social.json` and Set 10 exactly `common.json`, in every book. |
-| V11 | Sets 1, 5, 6, 7 are identical except Alt 2-5; Set 1 equals Set 5 completely. |
-| V12 | Every set of every book has Battle on Ctrl 10, Assist on Alt 10, and Travel on Alt 1 (Home on Set 8). Common's Travel must be `/macro set 8`. |
+| V11 | Sets 5, 6, 7 are identical except Alt 2-5; Set 1 equals one of them completely. |
+| V12 | Every set of every book has Battle on Ctrl 10 and Travel on Alt 1 (Home on Set 8). Common's Travel must be `/macro set 8`. |
 
 Skeleton books for jobs without data contain only those fixed slots, plus
 Social and Common.
@@ -104,6 +106,6 @@ Social and Common.
 ## Adding a job
 
 Copy the shape of `books/06-thf.json` to `books/NN-job.json`, following the
-slot table above. Keep Ctrl 10, Alt 1 and Alt 10 exactly as in Common, and make
-Set 1 a copy of Set 5. Then add the job to `jobBooks` in both plans here and
-run `./macros.py validate --layout center`.
+slot table above. Keep Ctrl 10 and Alt 1 exactly as in Common, and make Set 1 a
+copy of one of the library sets 5-7. Then add the job to `jobBooks` in both
+plans here and run `./macros.py validate --profile center`.

@@ -131,6 +131,10 @@ def load(plan_path):
     atnames.language = plan["atLanguage"]       # names in auto-translate tokens follow the plan
     layout = plan["layoutDef"]
     shared = {n: _read_json(os.path.join(plan["dataDir"], f)) for n, (f, _) in layout.shared.items()}
+    for n, s in shared.items():
+        if not isinstance(s, dict) or s.get("set") != n:
+            got = s.get("set") if isinstance(s, dict) else s
+            raise LoadError(f"{layout.shared[n][0]}: 'set' is {got!r} but the layout shares it as Set {n}")
     common = shared.get(10)
     available = _index_books(os.path.join(plan["dataDir"], "books"))
 

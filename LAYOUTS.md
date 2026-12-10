@@ -51,6 +51,9 @@ injected into every book that doesn't define that set itself.
 A `/macro set N` line inside a shared book is never shifted when N is a shared set (Common is the same
 set wherever you are).
 
+Any set can be shared, and a layout may share none. The file's own `"set"` must match the layout's
+`set`, or loading stops with an error.
+
 ### `sharedBooks`
 
 Books shared by every job, like classic's Hub, Chat and Emotes. `book` is the canonical number (23-40;
@@ -77,7 +80,9 @@ the sub-job slots, and Set 1 is a copy of Set 3:
            {"sets": [1], "of": 3, "note": "Set 1 must be a copy of Set 3"}]
 ```
 
-Without `slots`, every slot must match. `note` is added to the error message.
+Without `slots`, every slot must match. `note` is added to the error message. `of` may also be a list:
+the set must then equal any one of them, which is how center lets Set 1 be a copy of whichever sub-job
+library is in use (`{"sets": [1], "of": [5, 6, 7]}`). Differences are reported against the closest one.
 
 ### `fixed` (rule V12, job books only)
 
@@ -115,8 +120,8 @@ on these sets (shared sets are added as always):
 |---|---|---|
 | Shared sets | 10 Common | 9 Social, 10 Common |
 | Shared books | Hub 23, Chat 24, Emotes 25 | none |
-| Copies | 3, 4, 5 copy Set 1 in Ctrl 1-10, Alt 5-10; Set 1 copies Set 3 | 6, 7 copy Set 5 except Alt 2-5; Set 1 copies Set 5 |
-| Fixed | Ctrl 10 `>Set 2` / `>Set 1`, Alt 10 `Common` on Sets 1-9 | Ctrl 10 and Alt 10 from Common, Alt 1 Travel (Home on Set 8) |
+| Copies | 3, 4, 5 copy Set 1 in Ctrl 1-10, Alt 5-10; Set 1 copies Set 3 | 6, 7 copy Set 5 except Alt 2-5; Set 1 copies one of 5, 6, 7 |
+| Fixed | Ctrl 10 `>Set 2` / `>Set 1`, Alt 10 `Common` on Sets 1-9 | Ctrl 10 Battle from Common, Alt 1 Travel (Home on Set 8) |
 | Skeleton | Sets 1-9 | Sets 1-8 |
 
 `schema/layout.schema.json` describes the file for editors.

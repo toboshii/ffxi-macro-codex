@@ -54,7 +54,7 @@
       "type": "array",
       "items": {
         "type": "object", "required": ["sets", "of"], "additionalProperties": false,
-        "properties": {"sets": {"$ref": "#/$defs/sets"}, "of": {"$ref": "#/$defs/set"}, "slots": {"$ref": "#/$defs/slots"}, "note": {"type": "string"}}
+        "properties": {"sets": {"$ref": "#/$defs/sets"}, "of": {"description": "The set to copy, or a list: equal to any one of them.", "oneOf": [{"$ref": "#/$defs/set"}, {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/set"}}]}, "slots": {"$ref": "#/$defs/slots"}, "note": {"type": "string"}}
       }
     },
     "fixed": {

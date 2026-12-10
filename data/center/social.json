@@ -120,9 +120,9 @@
       ]
     },
     {
-      "title": "Assist",
+      "title": "Join",
       "lines": [
-        "/assist <stpt>"
+        "/join"
       ]
     }
   ]

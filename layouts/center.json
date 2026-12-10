@@ -1,6 +1,6 @@
 {
   "name": "center",
-  "description": "Most used actions in the middle of each bar, targeting on slot 10, Travel on Alt 1, no shared books. See data/center/LAYOUT.md.",
+  "description": "Most used actions in the middle of each bar, Battle target on Ctrl 10, Travel on Alt 1, Set 1 a copy of the sub-job library in use, no shared books. See data/center/LAYOUT.md.",
   "sharedSets": [
     {"set": 9, "file": "social.json", "label": "Social"},
     {"set": 10, "file": "common.json", "label": "Common"}
@@ -8,16 +8,15 @@
   "sharedBooks": [],
   "copies": [
     {"sets": [6, 7], "of": 5, "slots": ["Ctrl 1-10", "Alt 1", "Alt 6-10"]},
-    {"sets": [1], "of": 5, "note": "Set 1 must be a copy of Set 5"}
+    {"sets": [1], "of": [5, 6, 7], "note": "Set 1 must be a copy of one of Sets 5, 6, 7"}
   ],
   "fixed": [
     {"sets": "all", "slot": "Ctrl 10", "macro": {"from": 10, "slot": "Ctrl 10"}},
-    {"sets": "all", "slot": "Alt 10", "macro": {"from": 10, "slot": "Alt 10"}},
     {"sets": "1-7,9-10", "slot": "Alt 1", "macro": {"from": 10, "slot": "Alt 1"}},
     {"sets": [8], "slot": "Alt 1", "macro": {"title": "Home", "lines": ["/macro set 1"]}}
   ],
   "sharedChecks": [
     {"set": 10, "slot": "Alt 1", "lines": ["/macro set 8"], "message": "Common Alt 1 must be the Travel jump -> /macro set 8"}
   ],
-  "skeleton": {"sets": "1-8", "name": "Skeleton", "purpose": "Targeting and travel only."}
+  "skeleton": {"sets": "1-8", "name": "Skeleton", "purpose": "Battle target and travel only."}
 }

@@ -72,12 +72,6 @@
       ]
     },
     {
-      "title": "LastRun",
-      "lines": [
-        "/p Last fight for me, heading out after this"
-      ]
-    },
-    {
       "title": "Ready?",
       "lines": [
         "/p Everyone ready? <call14>"
@@ -96,6 +90,18 @@
       ]
     },
     {
+      "title": "Flee",
+      "lines": [
+        "/ja \"Flee\" <me>"
+      ]
+    },
+    {
+      "title": "Jig",
+      "lines": [
+        "/ja \"Spectral Jig\" <me>"
+      ]
+    },
+    {
       "title": "Follow",
       "lines": [
         "/follow <stpc>"
@@ -111,12 +117,6 @@
       "title": "MoveCamp",
       "lines": [
         "/p Moving camp, follow me <call14>"
-      ]
-    },
-    {
-      "title": "Pos",
-      "lines": [
-        "/p I'm at <pos>"
       ]
     },
     {

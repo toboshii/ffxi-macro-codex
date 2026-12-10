@@ -49,9 +49,8 @@ class Shipped(unittest.TestCase):
         lay = layouts.load_layout("center")
         common = {"ctrl": [None] * 9 + [m("Battle", "/target <bt>")],
                   "alt": [m("Travel", "/macro set 8")] + [None] * 8 + [m("Assist", "/assist <stpt>")]}
-        self.assertEqual(lay.fixed_for(3, {10: common}), {
-            ("ctrl", 9): m("Battle", "/target <bt>"), ("alt", 9): m("Assist", "/assist <stpt>"),
-            ("alt", 0): m("Travel", "/macro set 8")})
+        self.assertEqual(lay.fixed_for(3, {10: common}), {          # Alt 10 is not fixed: each page picks its own
+            ("ctrl", 9): m("Battle", "/target <bt>"), ("alt", 0): m("Travel", "/macro set 8")})
         self.assertEqual(lay.fixed_for(8, {10: common})[("alt", 0)], m("Home", "/macro set 1"))
         self.assertEqual([s["set"] for s in lay.skeleton("WAR", 1, {10: common})["sets"]], list(range(1, 9)))
         self.assertEqual(lay.fixed_for(3, {}), {})                           # no Common given: nothing to copy
@@ -159,6 +158,58 @@ class JsonOnlyLayout(unittest.TestCase):
         self.assertEqual(layouts.available(folder), ["mirror"])
 
 
+class NoCommonInSet10(unittest.TestCase):
+    """Common in Set 10 is classic's and center's choice, not the codex's: a layout may share no set at all,
+    or put its shared set anywhere."""
+
+    def setUp(self):
+        self.ws = Workspace()
+        self._procs = gamesync.running_game_processes
+        gamesync.running_game_processes = lambda: []
+        self.dir = os.path.join(self.ws.data, "plain")
+        thf = {"book": 6, "name": "THF", "sets": [
+            {"set": n, "name": f"S{n}", "ctrl": row(c1=m("Viper", '/ws "Viper Bite" <t>')), "alt": row()} for n in (1, 2)]}
+        jsave(thf, os.path.join(self.dir, "books", "06-thf.json"))
+        self.plan = os.path.join(self.dir, "plan.json")
+        jsave({"layout": "./plain.json", "bookCount": 40, "jobMap": {"WAR": 1, "THF": 6}, "jobBooks": {"THF": 6},
+               "emitSkeletons": True, "baseline": "blank"}, self.plan)
+
+    def tearDown(self):
+        gamesync.running_game_processes = self._procs
+        self.ws.cleanup()
+
+    def layout(self, rules):
+        jsave(dict({"name": "plain"}, **rules), os.path.join(self.dir, "plain.json"))
+
+    def round_trip(self):
+        code, text = run("validate", "--plan", self.plan)
+        self.assertEqual(code, 0, text)
+        code, text = run("push", "--plan", self.plan, "--user-dir", self.ws.user)
+        self.assertEqual(code, 0, text)
+        code, text = run("pull", "--plan", self.plan, "--user-dir", self.ws.user)
+        self.assertEqual(code, 0, text)
+        self.assertIn("already matches", text)
+
+    def test_no_shared_sets(self):
+        self.layout({})
+        self.assertIsNone(load(self.plan)["common"])
+        self.round_trip()
+        self.assertEqual(self.ws.read_slots(6, 10), [None] * 20)            # nothing injected into Set 10
+
+    def test_shared_set_elsewhere(self):
+        self.layout({"sharedSets": [{"set": 4, "file": "common.json", "label": "Common"}]})
+        jsave({"set": 4, "name": "Common", "ctrl": row(c1=m("hi", "/p hi")), "alt": row()},
+              os.path.join(self.dir, "common.json"))
+        self.round_trip()
+        self.assertEqual(self.ws.read_slots(6, 4)[0], m("hi", "/p hi"))      # injected into Set 4
+
+    def test_shared_file_names_another_set(self):
+        self.layout({"sharedSets": [{"set": 4, "file": "common.json", "label": "Common"}]})
+        jsave({"set": 10, "name": "Common", "ctrl": row(), "alt": row()}, os.path.join(self.dir, "common.json"))
+        with self.assertRaisesRegex(LoadError, "'set' is 10 but the layout shares it as Set 4"):
+            load(self.plan)
+
+
 class Malformed(unittest.TestCase):
     def check(self, change, expected):
         raw = copy.deepcopy(MIRROR)
@@ -175,6 +226,9 @@ class Malformed(unittest.TestCase):
             (lambda r: r["copies"][0].update(sets=[11]), "set 11 is not 1-10"),
             (lambda r: r["copies"][0].update(sets="all"), "\"all\" is not allowed"),
             (lambda r: r["copies"][0].update(of=2, sets=[2]), "can't copy itself"),
+            (lambda r: r["copies"][0].update(of=[1, 2], sets=[2]), "can't copy itself"),
+            (lambda r: r["copies"][0].update(of=[]), "at least one set"),
+            (lambda r: r["copies"][0].update(of=[1, "x"]), "must be a number 1-10"),
             (lambda r: r["copies"][0].update(slots=["Ctl 1"]), "bad slot 'Ctl 1'"),
             (lambda r: r["fixed"][0].update(slot="Alt 1-2"), "must name one slot"),
             (lambda r: r["fixed"][0].update(slot="Alt 11"), "must be 1-10"),

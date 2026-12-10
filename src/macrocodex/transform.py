@@ -225,7 +225,8 @@ def _map_set(s, context, plan):
 
 
 def resolved_common(common, plan):
-    return _map_set(common, None, plan)
+    """Common (Set 10) after the plan's remapping, or None when the layout shares no Set 10."""
+    return None if common is None else _map_set(common, None, plan)
 
 
 def resolved_shared(codex):

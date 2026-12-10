@@ -101,10 +101,11 @@ def validate(out_books, common, plan, load_errors=(), shared=None):
     """Return (errors, warnings); both are lists of strings prefixed with the rule.
 
     shared is {set number: resolved set} for every set the layout puts in every
-    book (transform.resolved_shared); it defaults to Common alone in Set 10.
+    book (transform.resolved_shared); it defaults to Common alone in Set 10, or to
+    nothing when common is None (a layout with no shared Set 10).
     """
     if shared is None:
-        shared = {10: common}
+        shared = {} if common is None else {10: common}
     layout = plan.get("layoutDef") or layouts.load_layout(plan.get("layout", "classic"))
     errors = [f"PLACE: {e}" for e in load_errors]
     warnings = []
@@ -154,18 +155,21 @@ def _layout_rules(b, sets, shared, layout):
     """V11 (copies) and V12 (fixed slots) for one job book, from the layout file."""
     errors = []
     # V11: a set copies another one, wholly or in some slots.
+    # With several sets in "of", a set only has to match one of them; the differences are reported
+    # against the closest one (fewest differing slots, then the lowest set number).
     for rule in layout.copies:
-        ref = rule["of"]
-        if ref not in sets or not _rows_ok(sets[ref]):
+        refs = [r for r in rule["of"] if r in sets and _rows_ok(sets[r])]
+        if not refs:
             continue
         why = f" ({rule['note']})" if rule["note"] else ""
         for n in rule["sets"]:
             if n not in sets or not _rows_ok(sets[n]):
                 continue
-            for key, i in rule["slots"]:
-                if sets[n][key][i] != sets[ref][key][i]:
-                    label = dict(ROWS)[key]
-                    errors.append(f"V11: book {b}: Set {n} {label} {i + 1} differs from Set {ref} {label} {i + 1}{why}")
+            diffs = {r: [(key, i) for key, i in rule["slots"] if sets[n][key][i] != sets[r][key][i]] for r in refs}
+            ref = min(refs, key=lambda r: (len(diffs[r]), r))
+            for key, i in diffs[ref]:
+                label = dict(ROWS)[key]
+                errors.append(f"V11: book {b}: Set {n} {label} {i + 1} differs from Set {ref} {label} {i + 1}{why}")
     # V12: slots every set must hold (navigation, targeting, travel ...).
     for n in sorted(sets):
         if not _rows_ok(sets[n]):

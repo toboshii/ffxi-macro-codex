@@ -183,9 +183,16 @@ class Layout:
             sets = parse_sets(c.get("sets"), f"{w}.sets")
             if sets is None:
                 raise LayoutError(f"{w}.sets: \"all\" is not allowed here; list the sets")
-            of = _int(c.get("of"), f"{w}.of", 1, 10)
-            if of in sets:
-                raise LayoutError(f"{w}: set {of} can't copy itself")
+            raw_of = c.get("of")
+            if isinstance(raw_of, list):
+                if not raw_of:
+                    raise LayoutError(f"{w}.of: list at least one set")
+                of = [_int(x, f"{w}.of", 1, 10) for x in raw_of]
+            else:
+                of = [_int(raw_of, f"{w}.of", 1, 10)]
+            for x in of:
+                if x in sets:
+                    raise LayoutError(f"{w}: set {x} can't copy itself")
             slots = parse_slots(c["slots"], f"{w}.slots") if "slots" in c else \
                 [(r, i) for r in ("ctrl", "alt") for i in range(10)]
             self.copies.append({"sets": sets, "of": of, "slots": slots, "note": c.get("note")})
