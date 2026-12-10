@@ -1,5 +1,7 @@
 # ffxi-macros: Vana'diel Macro Codex builder
 
+![The macro emulator: the THF book's Set 2 on the Ctrl palette, with target, macro preview, nearby list, party and battle log](docs/emulator.png)
+
 Keeps your FFXI macros as JSON (the macro system in `spec/`) and syncs them with
 the game's own macro files, in both directions, with no other tool in between.
 Python 3 standard library only.
@@ -42,7 +44,7 @@ and asks `Pull into data/plan.json anyway? [y/N]` before writing anything. It na
 
 Common (and Social in the center layout) are shared definitions. If you edit one in
 game, `pull` reports it, and `--update-common` takes it when every book got the same
-edit. See `GAMEFILES.md` for the file format and the text tokens.
+edit. See `docs/GAMEFILES.md` for the file format and the text tokens.
 
 **Japanese and auto-translate.** Japanese and accented text appear as real characters in the JSON.
 Auto-translate phrases appear as `<at:02020101|Nice to meet you.>` once you have built the names file
@@ -74,7 +76,7 @@ mkdir data/mine && echo '{"mode": "mirror"}' > data/mine/plan.json
   empty), 6 lines or fewer, line of 60 bytes or less, and text the game can store. The codex's
   own style rules are warnings: bare `/wait` lines (V5), wait placement (V6), quotes (V7),
   `/macro` targets (V8), and lines that don't start with `/`.
-- There's no layout unless you want one. `"layout": "./rules.json"` (format in `LAYOUTS.md`)
+- There's no layout unless you want one. `"layout": "./rules.json"` (format in `docs/LAYOUTS.md`)
   adds shared sets, copy rules and fixed slots. Layouts with shared books don't apply here.
   `jobMap`, `jobBooks`, `books` and `emitSkeletons` belong to layout mode and are refused.
 
@@ -93,9 +95,9 @@ mkdir data/mine && echo '{"mode": "mirror"}' > data/mine/plan.json
 | `tools/render_spec.py` | Renders canonical sets as spec sections (table + JSON). Use it to keep `spec/` in sync when changing macros. |
 | `src/macrocodex/emulator.py`, `web/` | The macro emulator (below): local server plus browser UI. |
 | `data/center/` | Alternative "center" layout: its own plans, Common, Social and books. See `data/center/LAYOUT.md`. |
-| `layouts/` | Layout files: the rules of each macro system (`classic.json`, `center.json`). See `LAYOUTS.md`. |
+| `layouts/` | Layout files: the rules of each macro system (`classic.json`, `center.json`). See `docs/LAYOUTS.md`. |
 | `src/macrocodex/layouts.py` | Reads and checks layout files. |
-| `GAMEFILES.md` | The game's macro file format, how the codex reads and writes it, and the text tokens. |
+| `docs/GAMEFILES.md` | The game's macro file format, how the codex reads and writes it, and the text tokens. |
 
 ## Layouts
 
@@ -108,7 +110,7 @@ targeting on slot 10, a Travel button and no Hub/Chat/Emotes books (rationale in
 `data/center/LAYOUT.md`).
 
 To make a profile, copy one: `cp -r data/center data/solo`, edit its books, and use
-`--profile solo`. To make a new layout, write a file in `layouts/` (format in `LAYOUTS.md`); no
+`--profile solo`. To make a new layout, write a file in `layouts/` (format in `docs/LAYOUTS.md`); no
 code changes are needed.
 
 ## Plan flags

@@ -1,7 +1,7 @@
 """Macro layouts: the structural rules of a macro system, read from JSON files in layouts/.
 
 A plan names its layout with "layout": "<name>" (layouts/<name>.json) or a path ending in
-.json relative to the plan; the default is "classic". See LAYOUTS.md for the format.
+.json relative to the plan; the default is "classic". See docs/LAYOUTS.md for the format.
 
 A layout says:
 - sharedSets   sets identical in every book, injected from a data file (rule V10)

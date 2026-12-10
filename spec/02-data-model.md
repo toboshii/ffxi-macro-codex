@@ -1,6 +1,6 @@
 # 02 — Canonical Data Model & Validation
 
-The example macros (files 03–07) are written in a **canonical format** defined here. It is independent of the game's file format. The implementation keeps the canonical data as its source of truth and converts it to and from the game's macro files in a separate step (see `README.md` and `GAMEFILES.md`).
+The example macros (files 03–07) are written in a **canonical format** defined here. It is independent of the game's file format. The implementation keeps the canonical data as its source of truth and converts it to and from the game's macro files in a separate step (see `README.md` and `docs/GAMEFILES.md`).
 
 ## 1. Shapes
 

@@ -1,6 +1,6 @@
 """The game's macro files: mcr*.dat (one set each) and mcr.ttl / mcr_2.ttl (book names).
 
-Layout (see GAMEFILES.md):
+Layout (see docs/GAMEFILES.md):
 - every file: 8-byte header, MD5 of the body (16 bytes), body from byte 24
 - mcr*.dat: 20 records of 380 bytes, Ctrl 1-10 then Alt 1-10. A record is
   4 bytes prefix, 6 lines of 61 bytes, a 9-byte title, 1 trailing byte

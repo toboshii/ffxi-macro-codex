@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Macro codex layout",
-  "description": "Documentation and editor support for layouts/*.json (see LAYOUTS.md). src/macrocodex/layouts.py checks these rules itself.",
+  "description": "Documentation and editor support for layouts/*.json (see docs/LAYOUTS.md). src/macrocodex/layouts.py checks these rules itself.",
   "type": "object",
   "additionalProperties": false,
   "$defs": {

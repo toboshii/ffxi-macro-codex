@@ -1,7 +1,7 @@
 """Read names out of the game's own DAT files: auto-translate phrases, items, key items.
 
 `macros.py gamedata` calls build() and writes the result where atnames.py reads it.
-Formats (verified against a real install; see GAMEFILES.md):
+Formats (verified against a real install; see docs/GAMEFILES.md):
 
 - file id -> path: VTABLE.DAT / FTABLE.DAT for ROM, ROM<n>/VTABLE<n>.DAT / FTABLE<n>.DAT for ROM<n>
 - AT file: groups [4 id][32 header][32 completion][u32 count][u32 bytes], entries [4 id][len][text]

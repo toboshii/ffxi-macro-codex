@@ -124,7 +124,7 @@ def _code(kind, ident):
     code_type, b3, b4 = code
     if code_type in atnames.UNVERIFIED_TYPES:
         raise TextError(f"id {ident:#06x} needs type {code_type:02X}, which hasn't been seen in a game file yet "
-                        f"(see GAMEFILES.md); write the hex token <at:{code_type:02X}02{b3:02X}{b4:02X}> yourself")
+                        f"(see docs/GAMEFILES.md); write the hex token <at:{code_type:02X}02{b3:02X}{b4:02X}> yourself")
     return bytes([0xFD, code_type, 0x02, b3, b4, 0xFD])
 
 

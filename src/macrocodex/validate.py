@@ -1,4 +1,4 @@
-"""Validation rules V1-V13 (02 §4), with game-file limits (GAMEFILES.md).
+"""Validation rules V1-V13 (02 §4), with game-file limits (docs/GAMEFILES.md).
 
 Runs on the output model from transform.apply_plan, i.e. exactly what will
 be written. Every message names book / set / slot.

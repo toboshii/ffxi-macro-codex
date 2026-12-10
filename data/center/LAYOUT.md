@@ -10,7 +10,7 @@ changed by anything here. Pick this one with:
 ```
 
 The JSON files in this folder are the source of truth for the macros; the rules below are
-`layouts/center.json` (format in `LAYOUTS.md`), which other profiles can use too. Line rules, equipset
+`layouts/center.json` (format in `docs/LAYOUTS.md`), which other profiles can use too. Line rules, equipset
 numbering, wait rules and the game file format are the same as in `spec/`.
 
 ## What it assumes about the controller

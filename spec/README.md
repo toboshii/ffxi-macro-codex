@@ -24,7 +24,7 @@ In files 03–07, the fenced `json` blocks are authoritative. The tables are for
 The codex reads and writes the game's own macro files (`mcr*.dat`) directly, so no import
 tool and no importer format are involved. The format, the answers to the questions an
 importer would have raised (unit, merge behaviour, empty slots, book titles, limits) and the
-text tokens are recorded in `GAMEFILES.md`. The short version: the unit is one set per file,
+text tokens are recorded in `docs/GAMEFILES.md`. The short version: the unit is one set per file,
 single sets can be patched, an empty slot is all zeros, book names live in `mcr.ttl`, and
 titles and lines are limited to 8 and 60 bytes.
 
@@ -47,7 +47,8 @@ ffxi-macros/
 │   ├── transform   # wait migration, no-equipset mode, 20-book remap (02 §5)
 │   └── gamefile / gametext / gamesync   # game macro files <-> canonical (the only game-specific code)
 ├── tests/
-└── GAMEFILES.md
+└── docs/
+    └── GAMEFILES.md
 ```
 
 Use any language. Python with only the standard library is a good default. The CLI should look like:
@@ -97,7 +98,7 @@ Other fixes from the same review:
 
 ## Acceptance criteria
 
-- [ ] `GAMEFILES.md` records the game file format, checked against real game files.
+- [ ] `docs/GAMEFILES.md` records the game file format, checked against real game files.
 - [ ] `data/` matches the JSON blocks in 03–07 exactly (a test diffs them).
 - [ ] `validate` passes on the shipped data. Tests prove each V-rule fails on a crafted bad input, especially V5/V6 (bare `/wait`, a misplaced `<wait>`, a non-integer wait).
 - [ ] `migrate-waits` turns `["/ja \"A\" <me>", "/wait 1", "/ja \"B\" <me>"]` into `["/ja \"A\" <me> <wait 1>", "/ja \"B\" <me>"]`.
