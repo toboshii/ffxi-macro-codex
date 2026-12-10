@@ -127,8 +127,9 @@ def cmd_push(args):
     total = len(result["sets"]) + len(result["titles"])
     _hint_names(line for ob in out_books.values() for s in ob["sets"].values()
                 for mac in s["ctrl"] + s["alt"] if mac for line in mac["lines"])
-    if warnings:
-        print(f"\n{len(warnings)} placeholder(s) to edit before use (listed above).")
+    placeholders = sum(1 for w in warnings if w.startswith("V13:"))
+    if placeholders:
+        print(f"\n{placeholders} placeholder(s) to edit before use (listed above).")
     if not total:
         print("\nthe game folder already matches; nothing to write.")
         return 0
@@ -228,6 +229,7 @@ def cmd_pull(args):
         print("dry run; nothing written.")
         return 0
     for path, text in result["files"].items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)      # a new profile has no books/ yet
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
     try:

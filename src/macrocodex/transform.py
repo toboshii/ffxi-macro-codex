@@ -112,10 +112,11 @@ def remap_macro(macro, context, plan):
     """Rewrite /macro book|set lines from canonical to plan numbering.
 
     context is the section key whose sets this macro lives in, or None.
-    Returns None when the macro jumps to a job the plan doesn't place.
+    Returns None when the macro jumps to a job the plan doesn't place. In mirror mode the data
+    already uses game numbers, so nothing changes.
     """
-    if macro is None:
-        return None
+    if macro is None or plan.get("mode") == "mirror":
+        return macro
     section = context
     lines = []
     for line in macro["lines"]:
@@ -153,10 +154,11 @@ def unremap_macro(macro, context, plan, section_sizes):
     context is the section key whose canonical set this slot belongs to, or None.
     section_sizes is {section key: number of canonical sets}; in a shared book
     (20-book layout) the set number after a `/macro book` line tells which
-    section the jump lands in. Lines that name an unknown book are left alone.
+    section the jump lands in. Lines that name an unknown book are left alone. In mirror mode
+    nothing changes.
     """
-    if macro is None:
-        return None
+    if macro is None or plan.get("mode") == "mirror":
+        return macro
     section = context
     lines = []
     src = macro["lines"]
@@ -244,7 +246,9 @@ def apply_plan(codex):
     out, errors = {}, []
     for book in codex["books"]:
         kind = book["kind"]
-        if kind in plan["sharedBooks"]:
+        if kind == "mirror":
+            dest = book["book"]                    # already the game book
+        elif kind in plan["sharedBooks"]:
             dest = plan["sections"][kind]["book"]
         else:
             dest = plan["jobMap"][book["name"]]

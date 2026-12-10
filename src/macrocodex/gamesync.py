@@ -10,6 +10,7 @@ import copy
 import glob
 import json
 import os
+import re
 import shutil
 import time
 
@@ -381,11 +382,17 @@ def plan_pull(codex, out_books, plan, user_dir, books=None, add_books=None, upda
     books: restrict to these game book numbers. add_books: game books with no data file yet,
     to be created as new job books. Returns {"files": {path: new text}, "changes": [...],
     "drift": [...], "warnings": [...]}.
+
+    In mirror mode every game book that holds macros is pulled: books without a data file get one,
+    named from the game's book titles, so add_books is not needed.
     """
     sizes = _section_sizes(codex)
     result = {"files": {}, "changes": [], "drift": [], "warnings": []}
     shared = codex["shared"]
     seen_shared = {n: {} for n in shared}      # set number -> {game book: slots}
+    mirror = plan["mode"] == "mirror"
+    if mirror and add_books:
+        raise SyncError("--add-books is not needed in mirror mode: pull takes every book that holds macros")
     for b in add_books or ():
         if b not in out_books or out_books[b]["kinds"] != {"skeleton"}:
             raise SyncError(f"--add-books {b}: not a job book without data (those are: "
@@ -402,6 +409,8 @@ def plan_pull(codex, out_books, plan, user_dir, books=None, add_books=None, upda
         return docs[name]
 
     wanted = set(books) if books else None
+    if mirror:
+        _pull_mirror_new(result, codex, plan, user_dir, out_books, wanted, shared)
     for b in sorted(out_books):
         ob = out_books[b]
         if wanted is not None and b not in wanted and b not in (add_books or ()):
@@ -423,7 +432,7 @@ def plan_pull(codex, out_books, plan, user_dir, books=None, add_books=None, upda
             placed = ob["sets"].get(n)
             if placed is not None and placed.get("_src") and not is_new:
                 _pull_managed(result, doc, b, n, placed, g_slots, plan, sizes)
-            elif kinds <= {"job"} and not is_new and any(g_slots):
+            elif kinds <= {"job", "mirror"} and not is_new and any(g_slots):
                 _pull_new_set(result, doc, ob, b, n, g_slots, plan, sizes)
             elif is_new and any(g_slots):
                 _pull_new_book(result, ob, b, n, g_slots, plan, sizes, codex)
@@ -482,6 +491,43 @@ def _pull_new_book(result, ob, b, n, g_slots, plan, sizes, codex):
                         "alt": [unremap_macro(m, None, plan, sizes) for m in g_slots[10:]]})
     result["changes"].append({"book": b, "set": n, "name": job, "canon_set": n,
                               "slots": sum(1 for m in g_slots if m), "new": True})
+
+
+def _pull_mirror_new(result, codex, plan, user_dir, out_books, wanted, shared):
+    """Mirror mode: a data file for every game book that holds macros and has none yet."""
+    try:
+        titles = gamefile.read_titles(user_dir, plan["bookCount"])
+    except gamefile.GameFileError as e:
+        raise SyncError(str(e))
+    taken = {b["name"] for b in codex["books"]}
+    for b in range(1, plan["bookCount"] + 1):
+        if b in out_books or (wanted is not None and b not in wanted):
+            continue
+        sets = []
+        for n in SETS:
+            if n in shared:
+                continue                         # injected from the shared file, like every book
+            game = _read_game_set(user_dir, b, n)
+            if not any(game.slots):
+                continue
+            if not game.md5_valid:
+                result["warnings"].append(f"{gamefile.set_filename(b, n)}: checksum does not match")
+            g_slots = game.slots
+            sets.append({"set": n, "name": f"Set {n}", "ctrl": g_slots[:10], "alt": g_slots[10:]})
+        if not sets:
+            continue
+        name = (titles.get(b) or "").strip() or f"Book {b}"
+        if name in taken:
+            name = f"{name} ({b})"
+        taken.add(name)
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "book"
+        path = os.path.join(plan["dataDir"], "books", f"{b:02d}-{slug}.json")
+        if os.path.exists(path):
+            raise SyncError(f"{path} already exists but is not book {b}; rename it or fix its 'book'")
+        result["files"][path] = _dump({"book": b, "name": name, "sets": sets})
+        for s in sets:
+            result["changes"].append({"book": b, "set": s["set"], "name": name, "canon_set": s["set"],
+                                      "slots": sum(1 for m in s["ctrl"] + s["alt"] if m), "new": True})
 
 
 def _finish_new_books(result, plan):

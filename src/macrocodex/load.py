@@ -2,6 +2,9 @@
 
 Canonical data is always written against the 40-book layout in 01 §4. The
 plan says where things actually go; transform.py does that mapping.
+
+A plan with "mode": "mirror" skips all of that: each data file is one game book, numbered as in
+the game and named freely, and nothing is renumbered (see README, "Mirror mode").
 """
 import copy
 import glob
@@ -37,26 +40,44 @@ def _read_json(path):
 def load_plan(path):
     """Read and normalise a plan. Section entries become {"book": n, "set": s}."""
     raw = _read_json(path)
+    mode = raw.get("mode", "layout")
+    mirror = mode == "mirror"
+    if mode not in ("layout", "mirror"):
+        raise LoadError(f"{path}: mode must be 'layout' or 'mirror', got {mode!r}")
     try:
-        layout = layouts.load_layout(raw.get("layout", "classic"), os.path.dirname(os.path.abspath(path)))
+        if mirror and "layout" not in raw:
+            layout = layouts.Layout({"name": "none"})          # mirror mode: no rules unless asked for
+        else:
+            layout = layouts.load_layout(raw.get("layout", "classic"), os.path.dirname(os.path.abspath(path)))
     except layouts.LayoutError as e:
         raise LoadError(f"{path}: {e}")
-    for key in ("bookCount", "jobMap", "jobBooks") + (("books",) if layout.sections else ()):
-        if key not in raw:
-            raise LoadError(f"{path}: missing '{key}'")
+    if mirror:
+        for key in ("jobMap", "jobBooks", "books"):
+            if key in raw:
+                raise LoadError(f"{path}: '{key}' is not used in mirror mode (books are game books); remove it")
+        if layout.sections:
+            raise LoadError(f"{path}: layout {layout.name!r} has shared books, which mirror mode can't place")
+        if raw.get("emitSkeletons"):
+            raise LoadError(f"{path}: emitSkeletons is not available in mirror mode")
+    else:
+        for key in ("bookCount", "jobMap", "jobBooks") + (("books",) if layout.sections else ()):
+            if key not in raw:
+                raise LoadError(f"{path}: missing '{key}'")
     plan = {
+        "mode": mode,
         "layout": layout.name,
         "layoutDef": layout,
         "sharedSets": {n: label for n, (_, label) in layout.shared.items()},
         "sharedBooks": layout.shared_books,
         "path": os.path.abspath(path),
         "dataDir": os.path.dirname(os.path.abspath(path)),
-        "bookCount": raw["bookCount"],
-        "jobMap": dict(raw["jobMap"]),
-        "jobBooks": dict(raw["jobBooks"]),
+        "bookCount": raw.get("bookCount", 40),
+        "jobMap": dict(raw.get("jobMap", {})),
+        "jobBooks": dict(raw.get("jobBooks", {})),
         "equipsetsSupported": raw.get("equipsetsSupported", True),
         "emitSkeletons": raw.get("emitSkeletons", False),
         "baseline": raw.get("baseline", "keep"),
+        "bookNames": {},                # mirror mode: {game book: name}, filled by load()
         "atLanguage": raw.get("atLanguage", "en"),
         "sections": {},
     }
@@ -137,6 +158,10 @@ def load(plan_path):
             raise LoadError(f"{layout.shared[n][0]}: 'set' is {got!r} but the layout shares it as Set {n}")
     common = shared.get(10)
     available = _index_books(os.path.join(plan["dataDir"], "books"))
+    if plan["mode"] == "mirror":
+        books = _mirror_books(plan, available)
+        _inject_shared(books, shared)
+        return {"plan": plan, "common": common, "shared": shared, "books": books}
 
     books = []
     for job in plan["jobBooks"]:
@@ -160,6 +185,13 @@ def load(plan_path):
         if book.get("book") != expected:
             raise LoadError(f"{book['_file']}: 'book' is {book.get('book')!r}; canonical data uses "
                             f"the 40-book layout, so {book['name']} must be book {expected}")
+    _inject_shared(books, shared)
+    return {"plan": plan, "common": common, "shared": shared, "books": books}
+
+
+def _inject_shared(books, shared):
+    """Check each book's sets, and add the shared sets it doesn't define itself."""
+    for book in books:
         if not isinstance(book.get("sets"), list):
             raise LoadError(f"{book.get('_file')}: 'sets' must be a list")
         numbers = [s.get("set") for s in book["sets"]]
@@ -170,4 +202,21 @@ def load(plan_path):
                 # Injected copy; transform remaps it exactly like the shared file so V10 holds.
                 book["sets"] = book["sets"] + [copy.deepcopy(s)]
         book["sets"] = sorted(book["sets"], key=lambda s: s.get("set") or 0)
-    return {"plan": plan, "common": common, "shared": shared, "books": books}
+
+
+def _mirror_books(plan, available):
+    """Mirror mode: every data file is a game book; its "book" is the game book number."""
+    books, seen = [], {}
+    for name, book in sorted(available.items(), key=lambda kv: kv[1]["_file"]):
+        n = book.get("book")
+        if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= plan["bookCount"]:
+            raise LoadError(f"{book['_file']}: 'book' is {n!r}; in mirror mode it is the game book, "
+                            f"1-{plan['bookCount']}")
+        if n in seen:
+            raise LoadError(f"{book['_file']}: book {n} is also {seen[n]}")
+        if not isinstance(name, str) or not name:
+            raise LoadError(f"{book['_file']}: 'name' must be a non-empty string")
+        seen[n] = book["_file"]
+        plan["bookNames"][n] = name
+        books.append(dict(book, kind="mirror"))
+    return books

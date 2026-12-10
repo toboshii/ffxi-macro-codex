@@ -51,6 +51,33 @@ Auto-translate phrases appear as `<at:02020101|Nice to meet you.>` once you have
 Without the names file everything still round-trips; codes just stay hex. Titles and lines are limited in
 bytes (a Japanese character costs 2, an auto-translate code 6).
 
+## Mirror mode: your macros as files, no system
+
+If you only want to edit your macros as JSON instead of in game, without the macro system in
+`spec/`, make a profile whose plan is just `{"mode": "mirror"}`:
+
+```
+mkdir data/mine && echo '{"mode": "mirror"}' > data/mine/plan.json
+./macros.py pull --profile mine      # every game book with macros -> data/mine/books/NN-name.json
+# edit the files
+./macros.py push --profile mine      # back into the game (backs up first)
+```
+
+- Each file is one game book. `"book"` is the game book number (1-40), and `"name"` is free. Pull
+  takes it from the game's book titles, and `push --set-book-names` writes it back.
+- Nothing is renumbered. `/macro book 30` means game book 30.
+- `pull` takes every book that holds macros, with no `--add-books`. Later pulls bring back
+  in-game edits and new sets. `--books` and `--dry-run` work as usual.
+- `push` writes only the sets in your files. `baseline` defaults to `"keep"`, so other sets and
+  books are left alone.
+- Validation keeps only what the game file needs as errors: title of 8 bytes or less (it may be
+  empty), 6 lines or fewer, line of 60 bytes or less, and text the game can store. The codex's
+  own style rules are warnings: bare `/wait` lines (V5), wait placement (V6), quotes (V7),
+  `/macro` targets (V8), and lines that don't start with `/`.
+- There's no layout unless you want one. `"layout": "./rules.json"` (format in `LAYOUTS.md`)
+  adds shared sets, copy rules and fixed slots. Layouts with shared books don't apply here.
+  `jobMap`, `jobBooks`, `books` and `emitSkeletons` belong to layout mode and are refused.
+
 ## Layout
 
 | Path | What |

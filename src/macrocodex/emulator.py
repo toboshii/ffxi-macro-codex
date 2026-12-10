@@ -34,7 +34,7 @@ _SET_FIELDS = ("name", "purpose", "ctrl", "alt")
 
 def book_labels(plan):
     """{book: label} for every book number the plan places something in."""
-    labels = {}
+    labels = {n: [name] for n, name in plan.get("bookNames", {}).items()}     # mirror mode
     for job, n in plan["jobMap"].items():
         if n is not None:
             labels.setdefault(n, []).append(job)

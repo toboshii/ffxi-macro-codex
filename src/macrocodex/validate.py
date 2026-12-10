@@ -22,6 +22,16 @@ _NUMBER = re.compile(r"^\d+$")
 
 ROWS = (("ctrl", "Ctrl"), ("alt", "Alt"))
 
+# Mirror mode keeps only what the game file itself requires as errors (V1-V4 sizes and text, V9
+# equipsets). The codex's own conventions are warnings there: these rules, and a line that doesn't
+# start with "/" (the game sends it as /say).
+STYLE_RULES = {"V5", "V6", "V7", "V8"}
+_NO_SLASH = "line does not start with '/'"
+
+
+def _is_style(rule, msg):
+    return rule in STYLE_RULES or msg.startswith(_NO_SLASH)
+
 
 def _where(book, set_no, origin, row=None, idx=None, macro=None):
     s = f"book {book} set {set_no}"
@@ -38,7 +48,7 @@ def check_line(line, plan, valid_books):
     if not isinstance(line, str):
         return [("V4", f"line is not a string: {line!r}")]
     if not line.startswith("/"):
-        out.append(("V4", f"line does not start with '/': {line!r}"))
+        out.append(("V4", f"{_NO_SLASH}: {line!r}"))
     try:
         size = gametext.encoded_len(line)
     except gametext.TextError as e:
@@ -84,13 +94,14 @@ def check_macro(macro, plan, valid_books):
     if not isinstance(macro, dict):
         return [("V1", f"slot must be a macro object or null, got {macro!r}")]
     out = []
+    least = 0 if plan.get("mode") == "mirror" else 1      # the game allows an empty title, or no lines
     title = macro.get("title")
-    if not isinstance(title, str) or not gametext.is_valid(title) or not 1 <= gametext.encoded_len(title) <= MAX_TITLE:
-        out.append(("V2", f"title must be 1-{MAX_TITLE} bytes of printable ASCII or tokens, got {title!r}"))
+    if not isinstance(title, str) or not gametext.is_valid(title) or not least <= gametext.encoded_len(title) <= MAX_TITLE:
+        out.append(("V2", f"title must be {least}-{MAX_TITLE} bytes of printable ASCII or tokens, got {title!r}"))
     lines = macro.get("lines")
-    if not isinstance(lines, list) or not 1 <= len(lines) <= MAX_LINES:
+    if not isinstance(lines, list) or not least <= len(lines) <= MAX_LINES:
         n = len(lines) if isinstance(lines, list) else lines
-        out.append(("V3", f"macro must have 1-{MAX_LINES} lines, got {n!r}"))
+        out.append(("V3", f"macro must have {least}-{MAX_LINES} lines, got {n!r}"))
         lines = lines if isinstance(lines, list) else []
     for line in lines:
         out.extend(check_line(line, plan, valid_books))
@@ -109,12 +120,16 @@ def validate(out_books, common, plan, load_errors=(), shared=None):
     layout = plan.get("layoutDef") or layouts.load_layout(plan.get("layout", "classic"))
     errors = [f"PLACE: {e}" for e in load_errors]
     warnings = []
-    valid_books = {n for n in plan["jobMap"].values() if n is not None}
-    valid_books |= {s["book"] for s in plan["sections"].values()}
+    mirror = plan.get("mode") == "mirror"
+    if mirror:
+        valid_books = set(range(1, plan["bookCount"] + 1))
+    else:
+        valid_books = {n for n in plan["jobMap"].values() if n is not None}
+        valid_books |= {s["book"] for s in plan["sections"].values()}
 
     for b in sorted(out_books):
         ob = out_books[b]
-        is_job = ob["kinds"] <= {"job", "skeleton"}
+        is_job = ob["kinds"] <= {"job", "skeleton", "mirror"}
         for set_no in sorted(ob["sets"]):
             s = ob["sets"][set_no]
             origin = s["_origin"]
@@ -126,7 +141,8 @@ def validate(out_books, common, plan, load_errors=(), shared=None):
                     continue
                 for i, macro in enumerate(row):
                     for rule, msg in check_macro(macro, plan, valid_books):
-                        errors.append(f"{rule}: {_where(b, set_no, origin, label, i, macro)}: {msg}")
+                        text = f"{rule}: {_where(b, set_no, origin, label, i, macro)}: {msg}"
+                        (warnings if mirror and _is_style(rule, msg) else errors).append(text)
                     if isinstance(macro, dict) and macro.get("placeholder"):
                         warnings.append(f"V13: {_where(b, set_no, origin, label, i, macro)}: {macro['placeholder']}")
 

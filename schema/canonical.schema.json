@@ -60,9 +60,12 @@
     },
     "plan": {
       "type": "object",
-      "required": ["bookCount", "jobMap", "jobBooks"],
       "additionalProperties": false,
+      "if": {"properties": {"mode": {"const": "mirror"}}, "required": ["mode"]},
+      "then": {"not": {"anyOf": [{"required": ["jobMap"]}, {"required": ["jobBooks"]}, {"required": ["books"]}]}},
+      "else": {"required": ["bookCount", "jobMap", "jobBooks"]},
       "properties": {
+        "mode": {"enum": ["layout", "mirror"], "default": "layout", "description": "mirror: each data file is one game book (its 'book' is the game book number, its name is free), nothing is renumbered, there is no layout unless 'layout' names one, and the codex's style rules (V5-V8) are warnings. See README, Mirror mode."},
         "layout": {"type": "string", "default": "classic", "description": "A layout name (layouts/<name>.json) or a path ending in .json relative to this plan. See LAYOUTS.md."},
         "bookCount": {"enum": [20, 40]},
         "books": {
